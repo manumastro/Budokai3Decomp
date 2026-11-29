@@ -378,23 +378,19 @@ s32 Scr_CmdCall1DA4C0(void) {
     return 1;
 }
 INCLUDE_ASM("asm/nonmatchings/battle/character", func_001CB890);
-/* differs: 8 of 13: the original's `addu $a0,$a1,$a0` takes the scaled index first and the global base second, and it
-   reads args[0] before the address is summed; here the base comes first. Tried: `gBattle + 0x8934 + i*4`, the array
-   form `((u8 **)((char *)gBattle + 0x8934))[i]`, and index/value locals (the last two put the index first but
-   schedule sltu before the addu). Round 5: also the store as (s16)(a[0] != 0), !!a[0], and p declared before the store;
-   all 8 of 13: the original loads args[1] first and computes args[0] != 0 only at the store. */
-#if 0
+// The permuter's find: the index as a long, the field address before args[0] is read, and an empty
+// `if (a && a)` that keeps args[0] != 0 at the store (without it the compare moves up).
 s32 func_001CB9B0(void *self, ScriptCtx *ctx) {
     s32 *a = (s32 *)ctx->args;
-    s32 i = a[1];
-    s32 n = (a[0] != 0);
+    long i = a[1];
     u8 *p = ((u8 **)((u8 *)gBattle + 0x8934))[i];
+    s16 *f = (s16 *)(p + 0x1AD6);
 
-    *(s16 *)(p + 0x1AD6) = n;
+    if (a && a) {
+    }
+    *f = a[0] != 0;
     return 1;
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/battle/character", func_001CB9B0);
 s32 Scr_CmdFighter1AD8(void *self, ScriptCtx *ctx) {
     ctx->fret = gBattle->fighter[ctx->args[0]]->unk1AD8;
     return 1;
