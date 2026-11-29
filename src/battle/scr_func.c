@@ -1239,31 +1239,14 @@ s32 Scr_CmdModelColor(ScriptThread *t, ScriptCtx *ctx) {
 extern f32 D_00459390[];
 extern f32 D_004593A0[];
 extern f32 D_004593B0[];
-// GIVEN UP: the loads and the copies match; the model pointer is kept in a0 instead of v1, and the D_ loads are placed in another order (7 of 32 differ). Round 7: 6 attempts in total (u8 *e = base + id*144 with a folded base, one asm per copy with swapped operands, reload of the model pointer between copies, a1 reassigned to the vec), all still 7/32: the compiler picks a0 as the entry/base register and swaps the copy-2 registers.
-#if 0
-s32 func_002AC710(s32 *a0, s32 *a1) {
-    s32 *o = (s32 *)*a0;
-    ScrModel *m = D_005BC440[o[0]];
-    f32 v[4];
-
-    v[0] = D_00459390[2];
-    v[1] = D_004593A0[2];
-    v[2] = D_004593B0[2];
-    *(s32 *)&v[3] = 0;
-    __asm__ volatile ("lqc2 $vf1, 0(%0) ; sqc2 $vf1, 0(%1)" : : "r"(v), "r"((u8 *)m->flag + 0x10) : "memory");
-    __asm__ volatile ("lqc2 $vf1, 0(%1) ; sqc2 $vf1, 0(%0)" : : "r"((u8 *)m->flag + 0x20), "r"(m->color) : "memory");
-    return 0;
-}
-#endif
 extern f32 D_004593A0[];
 extern f32 D_004593B0[];
-// GIVEN UP (round 5 chr2): 7 of 32 differ. The original keeps the index in a0 and the base pointer in v1 (addu v1,v0,v1); ours puts the base in a0.
-// The two copies have their base registers swapped (the asm operand order does not change it). Tried: operand order, index in a1, declaration order.
-#if 0
+// The model pointer read again for the second copy (new_var): found by the permuter.
 s32 func_002AC710(s32 *a0, s32 *a1) {
     f32 f2;
     f32 f1;
     f32 f0;
+    u8 *new_var;
     u8 *v1;
     f32 vec[4] __attribute__((aligned(16)));
 
@@ -1277,11 +1260,10 @@ s32 func_002AC710(s32 *a0, s32 *a1) {
     *(s32 *)&vec[3] = 0;
     v1 = (u8 *)D_005BC440 + (s32)a0 * 144;
     __asm__ volatile ("lqc2 $vf1, 0x0(%0) ; sqc2 $vf1, 0x0(%1)" : : "r"(vec), "r"(*(u8 **)(v1 + 8) + 0x10));
-    __asm__ volatile ("lqc2 $vf1, 0x0(%1) ; sqc2 $vf1, 0x0(%0)" : : "r"(*(u8 **)(v1 + 8) + 0x20), "r"(v1 + 0x20));
+    new_var = *(u8 **)(v1 + 8);
+    __asm__ volatile ("lqc2 $vf1, 0x0(%1) ; sqc2 $vf1, 0x0(%0)" : : "r"(new_var + 0x20), "r"(v1 + 0x20));
     return 0;
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/battle/scr_func", func_002AC710);
 extern s32 func_002AC710(s32 *, s32 *);
 s32 func_002AC790(s32 *a0, s32 *a1) {
     s32 *e = (s32 *)((u8 *)D_005BC440 + *(s32 *)a0[0] * 144);
