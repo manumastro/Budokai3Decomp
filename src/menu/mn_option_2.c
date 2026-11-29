@@ -237,59 +237,69 @@ extern void *amPkt_Alloc(s32);
 extern void amDma_Request(s32, s32, s32, s32, s32, s32, s32, s32);
 extern void amVram_Apply(s32);
 
-#if 0
-/* The switch matches; the packet stores are scheduled differently (the original computes the DMA address
-   with dsll32/dsrl32 early and shares the constant 1 between the packet and the arguments). */
-void func_002E1DF0(Task *t) {
-    s32 *n;
-    u32 *p;
-
-    switch (amSofdec_Draw(gOpening->fC)) {
+// Found by the permuter: the packet stores through new_var3 / new_var / new_var2 keep the original's order.
+void func_002E1DF0(Task *t)
+{
+  u64 *new_var3;
+  int new_var2;
+  s32 *n;
+  u32 *p;
+  int new_var;
+  switch (amSofdec_Draw(gOpening->fC))
+  {
     case -1:
+
     case 0:
-        return;
+      return;
+
     case 1:
-        n = &gOpening->f10;
-        if (*n < 2) {
-            (*n)++;
-            return;
-        }
-        break;
-    case 2:
-        n = &gOpening->f10;
-        if (*n == 1) {
-            *n = 2;
-            return;
-        }
-        break;
+      n = &gOpening->f10;
+      if ((*n) < 2)
+    {
+      (*n)++;
+      return;
     }
-    p = amPkt_Alloc(0xA0);
-    p[0] = 0x70000009;
-    p[1] = 0;
-    p[4] = 0x8001;
-    p[5] = 0x808B4000;
-    *(u64 *)&p[6] = 0xEEEEE8EE;
-    p[8] = 1;
-    *(u64 *)&p[10] = 0x46;
-    p[12] = 0x30000;
-    *(u64 *)&p[14] = 0x47;
-    *(u64 *)&p[16] = 0x6FC007FC00AULL;
-    p[20] = 0x80808080;
-    *(u64 *)&p[22] = 1;
-    *(u64 *)&p[24] = 0;
-    *(u64 *)&p[24] = 0;
-    *(u64 *)&p[26] = 3;
-    *(u64 *)&p[28] = 0x72007000;
-    *(u64 *)&p[30] = 5;
-    *(u64 *)&p[32] = 0x1C002000;
-    *(u64 *)&p[34] = 3;
-    *(u64 *)&p[36] = 0x8E009000;
-    *(u64 *)&p[38] = 5;
-    amDma_Request(0, 2, 1, 1, (s32)p & 0x0FFFFFFF, 0, 0, 0);
-    amVram_Apply(2);
+      break;
+
+    case 2:
+      n = &gOpening->f10;
+      if ((*n) == 1)
+    {
+      *n = 2;
+      return;
+    }
+      break;
+
+  }
+
+  p = amPkt_Alloc(0xA0);
+  p[0] = 0x70000009;
+  p[1] = 0;
+  p[4] = 0x8001;
+  p[5] = 0x808B4000;
+  *((u64 *) (&p[6])) = 0xEEEEE8EE;
+  p[8] = 1;
+  *((u64 *) (&p[10])) = 0x46;
+  p[12] = 0x30000;
+  new_var3 = (u64 *) (&p[14]);
+  *new_var3 = 0x47;
+  p[20] = 0x80808080;
+  new_var = 3;
+  *((u64 *) (&p[22])) = 1;
+  *((u64 *) (&p[24])) = 0;
+  *((u64 *) (&p[16])) = 0x6FC007FC00AULL;
+  new_var2 = 0;
+  *((u64 *) (&p[24])) = new_var2;
+  *((u64 *) (&p[26])) = new_var;
+  *((u64 *) (&p[28])) = 0x72007000;
+  *((u64 *) (&p[30])) = 5;
+  *((u64 *) (&p[32])) = 0x1C002000;
+  *((u64 *) (&p[34])) = new_var;
+  *((u64 *) (&p[36])) = 0x8E009000;
+  *((u64 *) (&p[38])) = 5;
+  amDma_Request(0, 2, 1, 1, ((s32) p) & 0x0FFFFFFF, 0, 0, 0);
+  amVram_Apply(2);
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/menu/mn_option_2", func_002E1DF0);
 void func_002E1DF0(Task *t);
 
 void Opening_TaskWaitMovie(Task *t) {
