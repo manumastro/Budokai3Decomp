@@ -855,7 +855,79 @@ void func_0028B270(u8 *arg0) {
         D_00470854 = 1;
     }
 }
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028B380);
+extern u8 D_00470840[8];
+extern char D_0046B9F8[];
+extern u32 func_0012EAE0(s32);
+extern void *amHeap_Alloc(s32, s32, char *, s32);
+extern void func_001F0280(u8 *);
+extern void func_001EFDB0(void *, u8 *);
+extern void BtbEntry_DecodeColors(void *, void *);
+void func_0028B270(u8 *arg0);
+void func_0028B380(u8 *arg0) {
+    s32 pad;
+    s32 sel;
+
+    func_002880B0(D_00470854);
+    pad = D_00492FCE[0] | D_00493086[0];
+    if (pad & 0x1000) {
+        MC_SE(5);
+        D_00470858 = 2;
+        func_00288870(-1);
+        { McTask *t = D_0047088C; MC_SETFUNC(t, func_0028DDB0); }
+        D_00470894 = (s32)func_0028DDA0;
+        return;
+    }
+    if (pad & 0x4000) {
+        if (D_00470854 != 0) {
+            MC_SE(5);
+            D_00470858 = 2;
+            func_00288870(-1);
+            { McTask *t = D_0047088C; MC_SETFUNC(t, func_0028DDB0); }
+            D_00470894 = (s32)func_0028DDA0;
+        } else {
+            MC_SE(3);
+            D_004708A0 = amHeap_Alloc(0xD680, 0, D_0046B9F8, 0x8B8);
+            func_001F0280(D_004B4B40);
+            func_001EFDB0(D_004708A0, D_004B4B40);
+            ((u8 *)D_004708A0)[0x30] = D_00470840[7];
+            ((u8 *)D_004708A0)[0x31] = D_00470840[6];
+            ((u8 *)D_004708A0)[0x32] = D_00470840[5];
+            ((u8 *)D_004708A0)[0x33] = D_00470840[3];
+            ((u8 *)D_004708A0)[0x34] = D_00470840[2];
+            ((u8 *)D_004708A0)[0x35] = D_00470840[1];
+            *(u16 *)((u8 *)D_004708A0 + 0x36) = func_0012EAE0(D_00470840[1] & 0x1F);
+            *(u32 *)((u8 *)D_004708A0 + 0x38) = func_0012EAE0(D_00470840[2] & 0x1F);
+            *(u32 *)((u8 *)D_004708A0 + 0x3C) = func_0012EAE0(D_00470840[5] & 0x1F);
+            *(u32 *)((u8 *)D_004708A0 + 0x50) = 0;
+            BtbEntry_DecodeColors(D_004708A0, D_00470840);
+            func_001EF730((s32)D_004708A0);
+            D_00470870 = (s32)D_004708A0;
+            if (amMc_GetInfo(D_0047084C, 0, 1) != 0) {
+                func_00288870(4);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470858 = 3;
+                D_00470894 = (s32)func_0028C580;
+                D_00470854 = 1;
+            } else {
+                D_00470864 = 0;
+                D_00470868 = 0;
+                func_00288870(0x20);
+                MC_SETFUNC(arg0, func_0028B270);
+            }
+        }
+        return;
+    }
+    sel = ((D_00492FD2[0] | D_00493032[0]) | (D_0049308A[0] | D_004930EA[0])) & 0x50;
+    switch (sel) {
+    case 0x10:
+    case 0x40:
+        MC_SE(2);
+        D_00470854 ^= 1;
+        break;
+    default:
+        return;
+    }
+}
 extern u16 D_00492FCE[];
 extern u16 D_00493086[];
 extern u16 D_00492FD2[];
