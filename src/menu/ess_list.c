@@ -63,15 +63,15 @@ void func_00272440(u8 *a0) {
         *(void **)(s3 + 0x1C) = ((void *)func_00271AF0 == 0) ? 0 : (void *)func_00271AF0;
     }
 }
-#if 0
-// differs: 10 of 79: the loop and the three field copies match; the global reloads are placed as in the original, but the loop counter and offset registers are swapped (s0/s1) and the last pointer store loads the global's field in a different order
 extern void amCdFs_Close(void *, s32);
 extern void amFile_Load(s32);
 extern void func_0026D610();
 extern void func_00272440();
 extern void func_00271580();
 
+// The permuter's find: one chained assignment for the counter and offset, the last field through new_var.
 void func_00272510(u8 *a0) {
+    u8 *new_var;
     u8 *s3;
     u8 *s2;
     u8 *p;
@@ -83,8 +83,7 @@ void func_00272510(u8 *a0) {
     s3 = a0;
     s2 = a0 + 0x30;
     if (*(s16 *)(*(u8 **)((u8 *)D_004707FC + 0x8) + 0x4) == 3) {
-        off = 0;
-        i = 0;
+        off = (i = 0);
         do {
             p = (u8 *)D_004707FC + off;
             *(s32 *)(p + 0xC) = *(s32 *)(*(u8 **)((u8 *)D_004707FC + off) + 0x40);
@@ -101,11 +100,10 @@ void func_00272510(u8 *a0) {
         *(s32 *)((u8 *)D_004707FC + 0x28) = *(s32 *)(*(u8 **)((u8 *)D_004707FC + 0x14) + 0x50);
         *(s32 *)(s2) = 0x3C;
         *(void **)(s3 + 0x1C) = ((void *)func_00272440 == 0) ? 0 : (void *)func_00272440;
-        *(void **)(*(u8 **)((u8 *)D_004707FC + 0x1C) + 0x1C) = ((void *)func_00271580 == 0) ? 0 : (void *)func_00271580;
+        new_var = *(u8 **)((u8 *)D_004707FC + 0x1C);
+        *(void **)(new_var + 0x1C) = ((void *)func_00271580 == 0) ? 0 : (void *)func_00271580;
     }
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/menu/ess_list", func_00272510);
 extern s32 D_00470804;
 extern s32 D_00470800;
 
