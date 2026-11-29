@@ -161,7 +161,62 @@ s32 func_00288AF0(u8 *arg0, s32 arg1, char *arg2) {
     }
     return (s32)found;
 }
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_00288BF0);
+extern u16 D_00492FCE[];
+extern u16 D_00493086[];
+extern u16 D_00492FD2[];
+extern u16 D_00493032[];
+extern u16 D_0049308A[];
+extern u16 D_004930EA[];
+void func_00289210(u8 *arg0);
+void func_00289380(u8 *arg0);
+void func_00288BF0(u8 *arg0) {
+    s32 pad;
+
+    switch (gMcState) {
+    case 2:
+        switch (gMcResult) {
+        case 0:
+            break;
+        case -1:
+        case -2:
+            func_00288870(0x20);
+            MC_SETFUNC(arg0, func_00289210);
+            return;
+        case -5:
+        default:
+            func_00288870(5);
+            break;
+        }
+        break;
+    case 3:
+        MC_SETFUNC(arg0, func_00289380);
+        return;
+    }
+    amMc_GetInfo(D_0047084C, 0, 0);
+    func_002880B0(D_00470854);
+    if ((D_00492FCE[0] | D_00493086[0]) & 0x4000) {
+        if (D_00470854 != 0) {
+            MC_SE(5);
+            return;
+        }
+        MC_SE(3);
+        func_00288870(-1);
+        MC_SETFUNC(arg0, func_0028DDB0);
+        D_00470894 = (s32)func_0028DDA0;
+        D_00470858 = 1;
+        return;
+    }
+    pad = ((D_00492FD2[0] | D_00493032[0]) | (D_0049308A[0] | D_004930EA[0])) & 0x50;
+    switch (pad) {
+    case 0x10:
+    case 0x40:
+        MC_SE(2);
+        D_00470854 ^= 1;
+        break;
+    default:
+        return;
+    }
+}
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_00288E70);
 extern char D_0046B9A0[];
 extern u8 D_005AA3C0[];
