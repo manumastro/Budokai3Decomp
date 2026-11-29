@@ -218,7 +218,65 @@ void func_00289380(u8 *arg0) {
 }
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_002893F0);
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_002898F0);
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_00289BE0);
+void func_002898F0(u8 *arg0);
+void func_00289DF0(u8 *arg0);
+void func_00289BE0(u8 *arg0);
+void func_00289BE0(u8 *arg0) {
+    s32 *slot;
+    s32 st;
+
+    switch (gMcState) {
+    case 2:
+        break;
+    case 3:
+        gMcResult = -5;
+        break;
+    default:
+        return;
+    }
+
+    slot = &((s32 *)&D_00470838)[D_0047084C];
+    st = *slot;
+    if (st & 0x8000) {
+        D_0047084C ^= 1;
+        MC_SETFUNC(arg0, func_00289DF0);
+        if (((s32 *)&D_00470838)[D_0047084C] & 0x8000) {
+            D_0047084C ^= 1;
+        } else if (amMc_GetInfo(D_0047084C, 0, 0) != 0) {
+            D_0047084C ^= 1;
+        } else {
+            *(void (**)(u8 *))((u8 *)arg0 + 0x1C) = (func_00289BE0 == NULL) ? NULL : func_00289BE0;
+        }
+        return;
+    }
+    switch (gMcResult) {
+    case 0:
+        if (st != 0 && st != 1) {
+            break;
+        }
+        /* fallthrough */
+    case -1:
+        if (gMcInfo[D_0047084C].format == 0) {
+            *slot = 5;
+            break;
+        }
+        if (amMc_CheckFile(D_0047084C, 0, D_0046B9A0, D_005AA3C0, 6) == 0) {
+            ((s32 *)&D_00470838)[D_0047084C] = 2;
+            MC_SETFUNC(arg0, func_002898F0);
+            return;
+        }
+        break;
+    case -2:
+        *slot = 5;
+        break;
+    case -5:
+    default:
+        *slot = 1;
+        break;
+    }
+    D_0047084C ^= 1;
+    MC_SETFUNC(arg0, func_00289DF0);
+}
 extern s32 D_00470838;
 extern void func_00289BE0(u8 *arg0);
 void func_00289DF0(u8 *arg0) {
