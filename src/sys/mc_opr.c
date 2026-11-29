@@ -642,8 +642,67 @@ void func_0028A9E0(u8 *arg0) {
         D_00470894 = (s32)func_0028DDA0;
     }
 }
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028AAA0);
 extern s32 D_00470860;
+/* The sound of each step of the slot animation, -1 ends it (8 bytes in .sdata) */
+typedef struct McSteps {
+    s8 se[8];
+} McSteps;
+extern McSteps D_00470050;
+void func_0028AAA0(u8 *arg0) {
+    McSteps steps;
+    s32 k;
+
+    steps = D_00470050;
+    if (D_00470888 == 0x12 && D_00470860 == 0) {
+        MC_SETFUNC(arg0, func_0028A9E0);
+    }
+    if (--D_00470850 == 0 || ((D_00492FCE[0] | D_00493086[0]) & 0x4000)) {
+        D_00470850 = 0x78;
+        MC_SE(3);
+        switch (D_00470888) {
+        case 0x12:
+            k = D_00470860;
+            if (k != 0) {
+                if (((k >> 1) & 1) && ((k >> 2) & 1)) {
+                    func_00288870(0x27);
+                    D_00470860 = 7;
+                } else if ((k >> 2) & 1) {
+                    func_00288870(0x26);
+                    D_00470860 = 3;
+                } else if ((k >> 1) & 1) {
+                    func_00288870(0x25);
+                    D_00470860 = 1;
+                }
+            } else {
+                MC_SETFUNC(arg0, func_0028A9E0);
+            }
+            break;
+        case 0x25:
+        case 0x26:
+        case 0x27:
+        case 0x28:
+        case 0x29:
+        case 0x2A:
+            k = D_00470860;
+            if (steps.se[k] >= 0) {
+                D_00470860 = k - 1;
+                func_00288870(steps.se[k]);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                if (steps.se[D_00470860] < 0) {
+                    D_00470894 = (s32)func_0028A9E0;
+                } else {
+                    D_00470894 = (s32)func_0028AAA0;
+                }
+            } else {
+                MC_SETFUNC(arg0, func_0028A9E0);
+            }
+            break;
+        default:
+            MC_SETFUNC(arg0, func_0028A9E0);
+            break;
+        }
+    }
+}
 extern u8 D_005AA3C0[];
 extern char D_00453650[];
 extern char D_0046B8F0[];
