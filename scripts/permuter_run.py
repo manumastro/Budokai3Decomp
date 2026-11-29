@@ -14,6 +14,8 @@ CSV: function, file, base_score, best_score, seconds, status (zero / improved / 
 """
 
 import argparse
+import os
+import signal
 import csv
 import re
 import subprocess
@@ -44,9 +46,15 @@ def job(args):
         return dict(function=name, file=rel, base=-1, best=-1, seconds=round(time.time() - t0), status="nocompile",
                     detail=(r.stderr or r.stdout).strip().splitlines()[-1][:120] if (r.stderr or r.stdout).strip() else "")
     try:
-        p = subprocess.run(["timeout", str(budget), PY, str(ROOT / "scripts/fastperm/perm.py"), str(d), "-j", str(threads),
-                            "--stop-on-zero", "--stack-diffs"], capture_output=True, text=True, cwd=ROOT / "tools/permuter")
-        out = p.stdout
+        # the budget without coreutils' timeout (not on macOS): the whole process group is killed at the end
+        p = subprocess.Popen([PY, str(ROOT / "scripts/fastperm/perm.py"), str(d), "-j", str(threads),
+                              "--stop-on-zero", "--stack-diffs"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, cwd=ROOT / "tools/permuter", start_new_session=True)
+        try:
+            out, _ = p.communicate(timeout=budget)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            out, _ = p.communicate()
     except Exception as e:
         return dict(function=name, file=rel, base=-1, best=-1, seconds=round(time.time() - t0), status="error", detail=str(e)[:100])
     base = re.findall(r"base score = (\d+)", out)

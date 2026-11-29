@@ -47,7 +47,9 @@ def preprocess(path):
     head = Path(path).read_text(errors="replace")[:800]
     ext = [f"-I{ROOT / 'include' / 'ext' / repo / d}" for repo, dirs in re.findall(r"ext-include:\s*(\w+):(\S+)", head)
            for d in dirs.split(",")]
-    cmd = ["cpp", "-P", "-undef", "-D__MWERKS__", "-D__attribute__(x)=", f"-I{ROOT / 'include'}", f"-I{ROOT / 'src'}",
+    # macOS `cpp` is clang in traditional mode, which keeps `//` comments: run clang -E there
+    pp = ["clang", "-E", "-x", "c"] if sys.platform == "darwin" else ["cpp"]
+    cmd = [*pp, "-P", "-undef", "-D__MWERKS__", "-D__attribute__(x)=", f"-I{ROOT / 'include'}", f"-I{ROOT / 'src'}",
            *ext, str(path)]
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=120, stdin=subprocess.DEVNULL)
     if r.returncode:
@@ -85,7 +87,8 @@ def is_function_def(chunk):
 
 
 def function_name(chunk):
-    m = re.search(r"(\w+)\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*(?:\w+\s*)*\{", chunk)
+    # the head only (up to the body's brace): a regex over the whole body backtracks for minutes on big functions
+    m = re.match(r"[^(]*?(\w+)\s*\(", chunk.split("{")[0])
     return m.group(1) if m else None
 
 
@@ -168,14 +171,22 @@ def main():
             keep.append(proto)
     if not mine:
         raise SystemExit("no C function found for the attempt")
-    # a prototype of the function itself in the context is harmless; drop duplicates of identical lines
+    # the file's own prototype of the function is dropped (it could clash with the attempt's), an unprototyped
+    # `extern void f();` is kept (a table of the file may name the function); drop duplicates of identical lines
     seen, uniq = set(), []
     for c in keep:
-        if re.search(r"\b%s\s*\(" % re.escape(args.name), c) and not is_function_def(c):
+        if re.search(r"\b%s\s*\(" % re.escape(args.name), c) and not is_function_def(c) \
+                and not re.search(r"\b%s\s*\(\s*\)\s*;?$" % re.escape(args.name), c):
             continue  # the file's own prototype of the function would clash with the attempt's
         if c not in seen:
             seen.add(c)
             uniq.append(c)
+    # data of the file that names the function (a table of function pointers) needs it declared: the attempt's own
+    # header as the prototype (the file's prototypes were dropped above, so this one cannot clash)
+    use = next((i for i, c in enumerate(uniq) if re.search(r"\b%s\b" % re.escape(args.name), c)), None)
+    declared = any(re.search(r"\b%s\s*\(\s*\)\s*;?$" % re.escape(args.name), c) for c in uniq)
+    if use is not None and not declared:
+        uniq.insert(use, mine.split("{")[0].strip() + ";")
     (out / "base.c").write_text("\n".join(c if c.endswith(("}", ";")) else c + ";" for c in uniq) + "\n\n" + mine + "\n")
     # target.o
     tgt = out / "target.s"
@@ -191,7 +202,8 @@ def main():
     (out / "compile.sh").write_text(f"""#!/bin/bash
 # input.c -o output.o, as the permuter calls it: the compiler call of scripts/fdiff.py for {rel}
 ROOT={shlex.quote(str(ROOT))}
-IN=$(realpath "$1"); OUT=$(realpath -m "$3")
+abspath() {{ case "$1" in /*) echo "$1";; *) echo "$PWD/$1";; esac; }}  # (BSD realpath has no -m)
+IN=$(abspath "$1"); OUT=$(abspath "$3")
 cd "$ROOT"
 MWCIncludes="$ROOT/include" "$ROOT/tools/wibo" "$ROOT/tools/mwcps2/{configure.MWCC_VERSION}/mwccps2.exe" -c {flags} "$IN" -o "$OUT"
 """)

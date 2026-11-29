@@ -332,9 +332,14 @@ class FastObjdump:
     """objdump_text(o_path) -> the text `objdump_command o_path` prints."""
 
     def __init__(self, cmd, sample_o):
-        self.z = Zygote([*cmd, "{mark}"], mark_suffix=".o", mark_content=Path(sample_o).read_bytes())
+        # the zygote needs LD_PRELOAD (Linux): elsewhere (macOS) objdump runs as a plain process
+        self.cmd = list(cmd)
+        self.z = Zygote([*cmd, "{mark}"], mark_suffix=".o", mark_content=Path(sample_o).read_bytes()) \
+            if sys.platform.startswith("linux") else None
 
     def text(self, o_path):
+        if self.z is None:
+            return subprocess.run([*self.cmd, o_path], capture_output=True, text=True, check=True).stdout
         fd, log = tempfile.mkstemp(prefix="zygdump", suffix=".txt")
         os.close(fd)
         try:
