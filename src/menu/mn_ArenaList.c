@@ -23,11 +23,14 @@ extern f32 D_004E0614[];
 extern u8 D_004B4B40[];
 extern s16 D_005C9F04[];
 
-#if 0
-// differs: 4 of 141 (adiff mn=4): only the tail; the original leaves the b slot of the -1 case empty and loads 0x23C after the index (plus a nop before the join), mine fills the slot with the 0x78 store; tried if/else, ternary, switch both ways, goto, a static inline with early return, index forms. Registers match with this declaration order (tsweep). build/gc/func_002EDC50_*.c in wip/gcb2
 extern void func_002EE100(u8 *);
 extern void func_0022D0E0(void *, s32);
 extern void func_002ECE20(u8 *, u8 *, u8 *);
+
+// An inline helper: the call written in place gives a different delay slot at the end of func_002EDC50 (permuter).
+inline void *ArenaList_Icon(u8 *o, s32 n) {
+    return func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + (n + 0x4B) * 4), 0.0f);
+}
 
 void func_002EDC50(u8 *o) {
     u8 *e;
@@ -81,12 +84,10 @@ void func_002EDC50(u8 *o) {
     if (n == -1) {
         v = 0;
     } else {
-        v = func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + (n + 0x4B) * 4), 0.0f);
+        v = ArenaList_Icon(o, n);
     }
     *(void **)(o + 0x78) = v;
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/menu/mn_ArenaList", func_002EDC50);
 INCLUDE_ASM("asm/nonmatchings/menu/mn_ArenaList", func_002EDE90);
 void func_002EE100(u8 *s2) {
     s32 s1;
