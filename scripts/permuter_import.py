@@ -188,6 +188,16 @@ def main():
     if use is not None and not declared:
         uniq.insert(use, mine.split("{")[0].strip() + ";")
     (out / "base.c").write_text("\n".join(c if c.endswith(("}", ";")) else c + ";" for c in uniq) + "\n\n" + mine + "\n")
+    # gcc-style asm statements (VU0 code): pycparser refuses them, so they become B3ASM_k(...) calls in base.c and
+    # the compile puts them back (scripts/fastperm/asmwrap.py)
+    wrap = []
+    if re.search(r"\b(?:__asm__|asm)\s*(?:volatile|__volatile__)?\s*\(", (out / "base.c").read_text()):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/fastperm/asmwrap.py"), "hide", str(out / "base.c"),
+                            str(out / "asm.json")], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip() != "0":
+            wrap = [sys.executable, str(ROOT / "scripts/fastperm/asmwrap.py"), "run", str(out / "asm.json")]
+    else:
+        (out / "asm.json").unlink(missing_ok=True)
     # target.o
     tgt = out / "target.s"
     tgt.write_text(f'.include "macro.inc"\n.set gp=64\n' + asm.read_text())
@@ -205,14 +215,14 @@ ROOT={shlex.quote(str(ROOT))}
 abspath() {{ case "$1" in /*) echo "$1";; *) echo "$PWD/$1";; esac; }}  # (BSD realpath has no -m)
 IN=$(abspath "$1"); OUT=$(abspath "$3")
 cd "$ROOT"
-MWCIncludes="$ROOT/include" "$ROOT/tools/wibo" "$ROOT/tools/mwcps2/{configure.MWCC_VERSION}/mwccps2.exe" -c {flags} "$IN" -o "$OUT"
+MWCIncludes="$ROOT/include" {" ".join(shlex.quote(w) for w in wrap)} "$ROOT/tools/wibo" "$ROOT/tools/mwcps2/{configure.MWCC_VERSION}/mwccps2.exe" -c {flags} "$IN" -o "$OUT"
 """)
     (out / "compile.sh").chmod(0o755)
     # fast.json: scripts/fastperm/perm.py runs the same call without bash (wibo is static: no zygote for it)
     import json
     (out / "fast.json").write_text(json.dumps({
         "kind": "mwcc", "cwd": str(ROOT), "env": {"MWCIncludes": str(ROOT / "include")},
-        "argv": [str(ROOT / "tools/wibo"), str(ROOT / "tools/mwcps2" / configure.MWCC_VERSION / "mwccps2.exe"), "-c",
+        "argv": [*wrap, str(ROOT / "tools/wibo"), str(ROOT / "tools/mwcps2" / configure.MWCC_VERSION / "mwccps2.exe"), "-c",
                  *shlex.split(flags), "{in}", "-o", "{out}"]}))
     objdump = ROOT / "tools/binutils/mips-ps2-decompals-objdump"
     (out / "settings.toml").write_text(f'func_name = "{args.name}"\ncompiler_type = "mwcc"\n'

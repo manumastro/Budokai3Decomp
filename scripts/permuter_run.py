@@ -90,13 +90,19 @@ def apply_one(rel, name, cfile=None):
     if not srcs:
         return False
     import permuter_import as pi
-    fn = [c for c in pi.chunks(srcs[0].read_text()) if pi.is_function_def(c) and pi.function_name(c) == name]
+    text = srcs[0].read_text()
+    if (d / "asm.json").exists():  # asm statements hidden as B3ASM_k(...) calls (scripts/fastperm/asmwrap.py)
+        import json
+        sys.path.insert(0, str(ROOT / "scripts" / "fastperm"))
+        import asmwrap
+        text = asmwrap.unhide(text, json.loads((d / "asm.json").read_text()))
+    fn = [c for c in pi.chunks(text) if pi.is_function_def(c) and pi.function_name(c) == name]
     if not fn:
         return False
     import m2c_draft
     path = ROOT / rel
     # helpers the permuter wrote (`inline int inline_fn(...)`) go in front of the function
-    helpers = [c for c in pi.chunks(srcs[0].read_text()) if pi.is_function_def(c)
+    helpers = [c for c in pi.chunks(text) if pi.is_function_def(c)
                and re.match(r"inline_fn\d*$", pi.function_name(c) or "") and pi.function_name(c) in fn[0]]
     new_fn = "".join(re.sub(r"^inline\b", "static inline", h.strip()) + "\n" for h in helpers) + fn[0] + "\n"
     if cfile:
