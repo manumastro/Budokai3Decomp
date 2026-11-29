@@ -768,7 +768,7 @@ extern s32 D_00470864;
 extern s32 D_00470868;
 void func_0028A730(u8 *arg0);
 extern void func_0028C580(u8 *);
-extern void func_0028D4D0(void);
+extern void func_0028D4D0(u8 *arg0);
 void func_0028AFB0(u8 *arg0) {
     s32 btn;
 
@@ -863,7 +863,7 @@ extern u16 D_00493032[];
 extern u16 D_0049308A[];
 extern u16 D_004930EA[];
 extern void func_00289E80(void);
-extern void func_0028D4D0(void);
+extern void func_0028D4D0(u8 *arg0);
 extern void func_0028C580(u8 *);
 void func_0028B720(u8 *arg0) {
     s32 btn;
@@ -1179,7 +1179,7 @@ extern u16 D_00492FCE[];
 extern u16 D_00493086[];
 extern void func_00288870(s32);
 extern void func_0028DDF0(u8 *);
-extern void func_0028D4D0(void);
+extern void func_0028D4D0(u8 *arg0);
 extern void func_0028C580(u8 *);
 void func_0028CCE0(u8 *arg0) {
     if (--D_00470850 == 0 || ((D_00492FCE[0] | D_00493086[0]) & 0x4000)) {
@@ -1345,7 +1345,98 @@ void func_0028D1E0(u8 *arg0) {
         break;
     }
 }
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028D4D0);
+s32 amMc_Format(s32, s32);
+void func_0028C740(u8 *arg0);
+void func_0028D4D0(u8 *arg0) {
+    switch (gMcState) {
+    case 2:
+        break;
+    case 3:
+        gMcResult = -5;
+        break;
+    default:
+        return;
+    }
+
+    switch (gMcResult) {
+    case 0:
+    case -1:
+    case -2:
+        if (gMcInfo[D_0047084C].format != 0) {
+            if (amMc_GetDir(D_0047084C, 0, D_0046B9A0, D_005AA3C0, 6) != 0) {
+                goto fail;
+            }
+            MC_SETFUNC(arg0, func_0028C740);
+        } else {
+            switch (D_00470048) {
+            case 0:
+            case 2:
+                if (D_00470864 != 0) {
+                    if (amMc_Format(D_0047084C, 0) != 0) {
+                        goto fail;
+                    }
+                    func_00288870(0xC);
+                    MC_SETFUNC(arg0, func_0028CE10);
+                } else {
+                    func_00288870(6);
+                    MC_SETFUNC(arg0, func_0028DDF0);
+                    D_00470894 = (s32)func_0028CEF0;
+                    D_00470854 = 1;
+                }
+                break;
+            case 5:
+            case 4:
+                if (D_00470864 != 0) {
+                    if (amMc_Format(D_0047084C, 0) != 0) {
+                        goto fail;
+                    }
+                    func_00288870(0xC);
+                    MC_SETFUNC(arg0, func_0028CE10);
+                } else if (D_00470868 != 0) {
+                    func_00288870(6);
+                    MC_SETFUNC(arg0, func_0028DDF0);
+                    D_00470894 = (s32)func_0028CEF0;
+                    D_00470854 = 1;
+                } else {
+                    func_00288870(0x17);
+                    MC_SETFUNC(arg0, func_0028DDF0);
+                    D_00470894 = (s32)func_0028D1E0;
+                    D_00470854 = 1;
+                }
+                break;
+            case 8:
+            case 9:
+            case 0xA:
+                func_00288870(0x19);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470858 = 3;
+                D_00470894 = (s32)func_0028C580;
+                break;
+            default:
+                goto fail;
+            }
+        }
+        return;
+    case -5:
+    default:
+        break;
+    }
+fail:
+    switch (D_00470048) {
+    case 0:
+    case 2:
+    case 4:
+    case 5:
+    case 8:
+    case 9:
+    case 0xA:
+        func_00288870(4);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470858 = 3;
+        D_00470894 = (s32)func_0028C580;
+        break;
+    }
+}
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028D810);
 extern s32 D_00470830;
 void func_0028DF20(void);
