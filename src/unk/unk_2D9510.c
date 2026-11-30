@@ -320,7 +320,21 @@ void func_002D9F80(void) {
 
     DrawModel9(s, *(u8 **)(s + 0x34), 0, 0);
 }
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DA030);
+void func_002DA030(void) {
+    u8 *s = (u8 *)gOptionWork;
+    u8 *m;
+
+    m = *(u8 **)(s + 0x38);
+    DrawModel9(s, m, 0, 0);
+    m = *(u8 **)(s + 0x58);
+    DrawModel9((u8 *)gOptionWork, m, 0, 0);
+    m = *(u8 **)(s + 0x5C);
+    DrawModel9((u8 *)gOptionWork, m, 0, 0);
+    m = *(u8 **)(s + 0x60);
+    DrawModel9((u8 *)gOptionWork, m, 0, 0);
+    s = *(u8 **)(s + 0x64);
+    DrawModel9((u8 *)gOptionWork, s, 0, 0);
+}
 void func_002DA310(void) {
     u8 *s = (u8 *)gOptionWork;
 
