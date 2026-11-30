@@ -50,10 +50,6 @@ void func_00280C70(Ac280 *o);
 extern s32 D_004532F0[][2];
 extern void func_00280AB0(void);
 
-/* differs: the C matches the body (only the gp-relative load of gFrameDelta is a relocation line), but the link then moves
-   the gp offset of a data load in mn_VsCharasel.c (VsCharasel_Start: ninja red). Not understood yet; try a different
-   gFrameDelta access (e.g. through a local copy) before dropping the idea. */
-#if 0
 typedef struct F280 {
     char pad0[8];
     void *f8;
@@ -73,11 +69,12 @@ typedef struct T280 {
 extern f32 gFrameDelta;
 extern void func_0022CF70(void *);
 
-void func_00280730(F280 *o) {
+void func_00280730(void *p) {
+    F280 *o = p;
     T280 *t;
 
     t = o->f8;
-    if (o->f24 != 0.0f) {
+    if (o->f24) {
         o->f1C = o->f1C + o->f24 * gFrameDelta;
         if (o->f24 > 0.0f) {
             if (o->f1C > o->f20) {
@@ -96,8 +93,6 @@ void func_00280730(F280 *o) {
     t->f58 = o->f1C;
     func_0022CF70(o->f8);
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/unk/unk_280730", func_00280730);
 void func_002807D0(void) {
 }
 void func_002807E0(Ac280 *o) {
