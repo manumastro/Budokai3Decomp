@@ -47,41 +47,50 @@ void func_00307AF0(u8 *arg0) {
     *(s32 *)((u8 *)arg0 + 0x68) = func_0022D860(*(s32 *)((u8 *)*(u8 **)((u8 *)*(u8 **)((u8 *)arg0 + 0) + 0x14) + 0x14), 0.0f);
     *(s32 *)((u8 *)arg0 + 0x6C) = func_0022D860(*(s32 *)((u8 *)*(u8 **)((u8 *)*(u8 **)((u8 *)arg0 + 0) + 0x14) + 0x18), 0.0f);
 }
-#if 0
-// differs: 6 of 60: loops 1 and 3 match; in loop 2 the counter and the pointer swap registers (the original counts in s1 and walks s2 from s0), and no declaration order fixed it
 extern void func_0022D0E0(void *, s32);
 
-void func_00307C00(u8 *a0) {
-    u8 *s0;
-    u8 *q;
-    s32 i;
-    s0 = *(u8 **)a0;
-    if (*(void **)(s0 + 0x58) != 0) {
-        func_0022D0E0(*(void **)(s0 + 0x58), 1);
+// Found by the permuter (decomp-permuter), kept as it produced it.
+void func_00307C00(void *a0)
+{
+  u8 *s0;
+  s32 i;
+  u8 *q;
+  s0 = *((u8 **) a0);
+  if ((*((void **) (s0 + 0x58))) != 0)
+  {
+    func_0022D0E0(*((void **) (s0 + 0x58)), 1);
+  }
+  if ((*((void **) (s0 + 0x5C))) != 0)
+  {
+    func_0022D0E0(*((void **) (s0 + 0x5C)), 1);
+  }
+  for (i = 0; i < 2; i++)
+  {
+    q = *((void **) ((s0 + 0x60) + (i * 4)));
+    if (q != 0)
+    {
+      func_0022D0E0(q, 1);
     }
-    if (*(void **)(s0 + 0x5C) != 0) {
-        func_0022D0E0(*(void **)(s0 + 0x5C), 1);
+  }
+
+  for (i = 0, q = s0; i < 2; i++)
+  {
+    if ((*((void **) (q + 0x68))) != 0)
+    {
+      func_0022D0E0(*((void **) (q + 0x68)), 1);
     }
-    for (i = 0; i < 2; i++) {
-        if (*(void **)(s0 + 0x60 + i * 4) != 0) {
-            func_0022D0E0(*(void **)(s0 + 0x60 + i * 4), 1);
-        }
+    q += 4;
+  }
+
+  for (i = 0; i < 7; i++)
+  {
+    if ((*((void **) ((s0 + 0x70) + (i * 4)))) != 0)
+    {
+      func_0022D0E0(*((void **) ((s0 + 0x70) + (i * 4))), 1);
     }
-    q = s0;
-    for (i = 0; i < 2; i++) {
-        if (*(void **)(q + 0x68) != 0) {
-            func_0022D0E0(*(void **)(q + 0x68), 1);
-        }
-        q += 4;
-    }
-    for (i = 0; i < 7; i++) {
-        if (*(void **)(s0 + 0x70 + i * 4) != 0) {
-            func_0022D0E0(*(void **)(s0 + 0x70 + i * 4), 1);
-        }
-    }
+  }
+
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/menu/mn_ArenaCharasel_pvsc", func_00307C00);
 extern void A2d_FlushList(void);
 extern void func_00133B50(s32, s32);
 extern void func_00139620(s32, f32, void *, s32, s32, s32);
