@@ -527,6 +527,8 @@ INCLUDE_ASM("asm/nonmatchings/unk/unk_2D2530", func_002D5090);
 void func_002D4530(Vec4 *, Vec4 *);
 #if 0
 // differs: the two draws keep the object in another saved register (s1/s2 swapped; compiled size 0x1A0 with the draft, the original is 0x1B0): tried reload/cached object and declaration orders
+// 2026-11-30: with `m = s->f2A8;` before the second draw it is 9 of 106: s, m and the inline's object rotate
+// through s0-s2 (original s1/s0/s2); declaration orders and a cached second pointer do not change it.
 void func_002D5570(void) {
     Obj2D2530 *s = gOptionWork;
     Vec4 a;
