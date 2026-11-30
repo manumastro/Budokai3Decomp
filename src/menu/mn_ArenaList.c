@@ -123,7 +123,44 @@ void func_002EE100(u8 *s2) {
     }
 }
 INCLUDE_ASM("asm/nonmatchings/menu/mn_ArenaList", func_002EE1C0);
-INCLUDE_ASM("asm/nonmatchings/menu/mn_ArenaList", func_002EE360);
+/* Rebuilds the arena list's models (like func_00286650 in the stage select). */
+void func_002EE360(u8 *o) {
+    s32 m;
+    m = *(s32 *)(o + 0x240);
+    D_00470704 = m;
+    D_0047070C = 0x4000;
+    D_00470708 = 0;
+    amModel_SetCurrent(m, 0x4000);
+    D_00470238 = 0;
+    if (*(void **)(o + 0x5C) != 0) {
+        func_0022D0E0(*(void **)(o + 0x5C), 1);
+    }
+    *(void **)(o + 0x5C) = func_0022D860(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x14) + 0x8), 0.0f);
+    if (*(void **)(o + 0x60) != 0) {
+        func_0022D0E0(*(void **)(o + 0x60), 1);
+    }
+    *(void **)(o + 0x60) = func_0022D860(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x14) + 0x14), 0.0f);
+    if (*(void **)(o + 0x64) != 0) {
+        func_0022D0E0(*(void **)(o + 0x64), 1);
+    }
+    *(void **)(o + 0x64) = func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + 0x2C), 0.0f);
+    if (*(void **)(o + 0x68) != 0) {
+        func_0022D0E0(*(void **)(o + 0x68), 1);
+    }
+    *(void **)(o + 0x68) = func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + 0x30), 0.0f);
+    if (*(void **)(o + 0x6C) != 0) {
+        func_0022D0E0(*(void **)(o + 0x6C), 1);
+    }
+    *(void **)(o + 0x6C) = func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + 0x314), 0.0f);
+    if (*(void **)(o + 0x70) != 0) {
+        func_0022D0E0(*(void **)(o + 0x70), 1);
+    }
+    *(void **)(o + 0x70) = func_0022D670(*(void **)(*(u8 **)(*(u8 **)(o + 0x23C) + 0x1C) + 0x318), 0.0f);
+    if (*(void **)(o + 0x74) != 0) {
+        func_0022D0E0(*(void **)(o + 0x74), 1);
+        *(void **)(o + 0x74) = 0;
+    }
+}
 void func_002EE4D0(u8 *s0) {
     s32 a0;
 
