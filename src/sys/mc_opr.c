@@ -1451,7 +1451,138 @@ void func_0028C580(u8 *arg0) {
 void func_0028C730(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028C740);
+/* After the save was searched for on the card: load it (or not) by mode; when the card has no save, create it. */
+void func_0028C740(u8 *arg0) {
+    McDirEnt *ent;
+
+    switch (gMcState) {
+    case 2:
+    case 3:
+        break;
+    default:
+        return;
+    }
+
+    ent = (McDirEnt *)func_00288AF0(D_005AA3C0, gMcResult, NULL);
+    if (ent != NULL) {
+        D_005AA380.create = ent->create;
+        D_005AA380.modify = ent->modify;
+        D_005AA380.size = ent->size;
+        D_005AA380.attr = ent->attr;
+        D_005AA380.resv1 = ent->resv1;
+        D_005AA380.resv2 = ent->resv2;
+        D_005AA380.pdaAplNo = ent->pdaAplNo;
+        D_005AA380.name = ent->name;
+
+        switch (D_00470048) {
+        case 0:
+            if (D_00470868 != 0) {
+                goto create;
+            }
+            func_00288870(0x14);
+            MC_SETFUNC(arg0, func_0028DDF0);
+            D_00470894 = (s32)func_0028D1E0;
+            D_00470854 = 1;
+            break;
+        case 2:
+        case 4:
+        case 5:
+            if (amMc_Load(D_0047084C, 0, D_0046B8F0, NULL, &D_005AA380, 0) != 0) {
+                if (D_00470868 != 0) {
+                    goto create;
+                }
+                func_00288870(0x18);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470858 = 3;
+                D_00470894 = (s32)func_0028C730;
+                D_00470854 = 1;
+            } else {
+                MC_SETFUNC(arg0, func_0028B9B0);
+            }
+            break;
+        case 8:
+        case 9:
+        case 10:
+            if (amMc_Load(D_0047084C, 0, D_0046B8F0, NULL, &D_005AA380, 0) != 0) {
+                func_00288870(0x2B);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470894 = (s32)func_0028C580;
+            } else {
+                MC_SETFUNC(arg0, func_0028B9B0);
+            }
+            break;
+        }
+    } else {
+        switch (gMcResult) {
+        case -2:
+        case -4:
+        case -5:
+        case -6:
+        case 0:
+            switch (D_00470048) {
+            case 8:
+            case 9:
+            case 10:
+                func_00288870(7);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470894 = (s32)func_0028C580;
+                break;
+            default:
+                func_002889C0(arg0, D_005AA3C0, gMcResult);
+                break;
+            }
+            break;
+        default:
+            if (gMcResult < -10) {
+                goto broken;
+            }
+            if (D_00470868 != 0) {
+                func_002889C0(arg0, D_005AA3C0, gMcResult);
+            } else {
+                func_00288870(0x16);
+                MC_SETFUNC(arg0, func_0028DDF0);
+                D_00470854 = 1;
+                D_00470894 = (s32)func_0028D1E0;
+            }
+            break;
+        }
+    }
+    return;
+
+create:
+    switch (D_00470048) {
+    case 0:
+        func_00288870(0x11);
+        if (amMc_GetDir(D_0047084C, 0, D_0046BA10, D_005AA3C0, 6) == 0) {
+            MC_SETFUNC(arg0, func_0028AE60);
+            return;
+        }
+        if (amMc_GetDir(D_0047084C, 0, D_0046B9E0, D_005AA3C0, 6) == 0) {
+            MC_SETFUNC(arg0, func_0028AD20);
+            return;
+        }
+    case 2:
+    case 4:
+    case 5:
+    default:
+        if (amMc_Save(D_0047084C, 0, D_0046B8F0, D_00470870, 0xD680) != 0) {
+            MC_SETFUNC(arg0, func_0028BDB0);
+            D_00470898 = 0;
+        } else {
+            func_00288870(0x11);
+            MC_SETFUNC(arg0, func_0028DDF0);
+            D_00470894 = (s32)func_0028BEB0;
+        }
+        break;
+    }
+    return;
+
+broken:
+    func_00288870(4);
+    MC_SETFUNC(arg0, func_0028DDF0);
+    D_00470858 = 3;
+    D_00470894 = (s32)func_0028C580;
+}
 extern s32 D_00470850;
 extern s32 D_00470864;
 extern s32 D_00470868;
