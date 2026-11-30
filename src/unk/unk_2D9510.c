@@ -194,7 +194,34 @@ extern s32 D_00470708;
 extern s32 D_0047070C;
 extern s32 D_00470238;
 
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D99A0);
+/* The draw of one model (as DrawModel in unk_2D2530.c): camera and position are optional. */
+static inline void DrawModel9(u8 *s, u8 *m, void *eye, void *pos) {
+    s32 v;
+
+    func_00228430(0);
+    func_00228430(0);
+    if (eye != 0) {
+        func_00227A30(eye);
+    }
+    D_00470704 = v = *(s32 *)(s + 0xC);
+    D_00470708 = 0;
+    D_0047070C = 0;
+    amModel_SetCurrent(v, 0);
+    D_00470238 = 0;
+    func_0022C060(1.0f, (s32)m);
+    func_00228410();
+    if (pos != 0) {
+        asm volatile("lqc2 $vf1, 0(%1)\n\tsqc2 $vf1, 0(%0)" : : "r"(*(u8 **)(m + 0x30) + 0x50), "r"(pos));
+    }
+    func_0022CD00((s32)m);
+    func_00228410();
+}
+
+void func_002D99A0(void) {
+    u8 *s = (u8 *)gOptionWork;
+
+    DrawModel9(s, *(u8 **)(s + 0x268), 0, 0);
+}
 #if 0
 // differs: the asm has two dead blocks after unconditional b (a jal func_00227A30 and an lqc2 from address 0 with r(0)); goto and if(1) else both drop them. The twins 2D9C20, 2D9F80, 2DA310 have the same shape
 void func_002D99A0(void) {
@@ -222,28 +249,6 @@ L9A28:
 #endif
 // differs: dead blocks after b (a jal func_00227A30 and an lqc2 from a zero pointer), the 2D99A0 family: not matched
 
-/* The draw of one model (as DrawModel in unk_2D2530.c): camera and position are optional. */
-static inline void DrawModel9(u8 *s, u8 *m, void *eye, void *pos) {
-    s32 v;
-
-    func_00228430(0);
-    func_00228430(0);
-    if (eye != 0) {
-        func_00227A30(eye);
-    }
-    D_00470704 = v = *(s32 *)(s + 0xC);
-    D_00470708 = 0;
-    D_0047070C = 0;
-    amModel_SetCurrent(v, 0);
-    D_00470238 = 0;
-    func_0022C060(1.0f, (s32)m);
-    func_00228410();
-    if (pos != 0) {
-        asm volatile("lqc2 $vf1, 0(%1)\n\tsqc2 $vf1, 0(%0)" : : "r"(*(u8 **)(m + 0x30) + 0x50), "r"(pos));
-    }
-    func_0022CD00((s32)m);
-    func_00228410();
-}
 
 void func_002D9A50(void) {
     u8 *s = (u8 *)gOptionWork;
@@ -256,14 +261,26 @@ void func_002D9A50(void) {
     s = *(u8 **)(s + 0x50);
     DrawModel9((u8 *)gOptionWork, s, 0, 0);
 }
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9C20);
+void func_002D9C20(void) {
+    u8 *s = (u8 *)gOptionWork;
+
+    DrawModel9(s, *(u8 **)(s + 0x14), 0, 0);
+}
 // differs: dead blocks after b (a jal func_00227A30 and an lqc2 from a zero pointer), the 2D99A0 family: not matched
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9CD0);
 // differs: dead blocks after b (a jal func_00227A30 and an lqc2 from a zero pointer), the 2D99A0 family: not matched
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9DE0);
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9F80);
+void func_002D9F80(void) {
+    u8 *s = (u8 *)gOptionWork;
+
+    DrawModel9(s, *(u8 **)(s + 0x34), 0, 0);
+}
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DA030);
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DA310);
+void func_002DA310(void) {
+    u8 *s = (u8 *)gOptionWork;
+
+    DrawModel9(s, *(u8 **)(s + 0x10), 0, 0);
+}
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DA3C0);
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DAB30);
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002DAE10);
