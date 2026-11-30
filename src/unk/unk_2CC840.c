@@ -4,7 +4,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/unk_2CC840", func_002CC840);
 INCLUDE_ASM("asm/nonmatchings/unk/unk_2CC840", func_002CCB70);
 extern void *gBattle;
 extern s32 Input_IsHeld(s32);
-extern void func_0021C660(s32);
+extern u8 *func_0021C660(s32);
 extern void func_0022C560(s32);
 
 void func_002CCFD0(u8 *arg0)
@@ -132,6 +132,134 @@ void func_002CD0C0(u8 *arg0)
     *(((u8 **)((((((u8 *)arg0)) + 0x30))))) = NULL;
     *(((*(((s32 *)((((((u8 *)temp_s3)) + 0xC))))) + &D_005C2050[0]))) = 0;
 }
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2CC840", func_002CD1B0);
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2CC840", func_002CD2D0);
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2CC840", func_002CD480);
+extern s32 func_0021C360(s32);
+extern s32 *BtlSys_GetSlot(s32);
+extern f32 D_00470710;
+extern s32 D_00470920;
+extern u8 *gBtlSys;
+extern s32 D_00470704;
+extern s32 D_00470708;
+extern s32 D_0047070C;
+extern s32 D_00470238;
+extern void amModel_SetCurrent(s32, s32);
+extern void func_0022C060(s32, f32);
+void func_002CC840(u8 *, u8 *, s32);
+void func_002CCB70(u8 *, u8 *, s32, s32);
+void func_002CD2D0(u8 *t);
+
+/* The three states of this effect's task (counted in frames at w+8): the last one ends the task at 30. */
+void func_002CD1B0(u8 *t) {
+    u8 *w;
+    u8 *obj;
+    u8 *chr;
+    s32 n;
+
+    if ((gBattle != NULL ? *(s32 *)((u8 *)gBattle + 0x88EC) : 0) != 0) {
+        return;
+    }
+    w = t + 0x30;
+    obj = *(u8 **)(t + 0x30) + 0x30;
+    chr = func_0021C660(*(s32 *)(w + 0xC));
+    n = func_0021C360(*(s32 *)(w + 0xC));
+    *(f32 *)(w + 8) += D_00470710;
+    if (*(s32 *)BtlSys_GetSlot(*(s32 *)(w + 0xC)) & 0x80) {
+        if (D_00470920 == 0) {
+            func_002CCB70(obj, chr, n, 1);
+            D_00470920 = 1;
+        }
+    } else {
+        D_00470920 = 0;
+    }
+    func_002CC840(obj, chr, 1);
+    if (!(*(f32 *)(w + 8) < 30.0f)) {
+        amTask_Kill(t);
+    }
+}
+
+void func_002CD2D0(u8 *t) {
+    u8 *sys = gBtlSys;
+    u8 *w;
+    u8 *obj;
+    u8 *chr;
+    s32 n;
+    s32 flags;
+
+    if ((gBattle != NULL ? *(s32 *)((u8 *)gBattle + 0x88EC) : 0) != 0) {
+        return;
+    }
+    w = t + 0x30;
+    obj = *(u8 **)(t + 0x30) + 0x30;
+    chr = func_0021C660(*(s32 *)(w + 0xC));
+    n = func_0021C360(*(s32 *)(w + 0xC));
+    *(f32 *)(w + 8) += D_00470710;
+    if (*(s32 *)BtlSys_GetSlot(*(s32 *)(w + 0xC)) & 0x80) {
+        if (D_00470920 == 0) {
+            func_002CCB70(obj, chr, n, 2);
+            D_00470920 = 1;
+        }
+    } else {
+        D_00470920 = 0;
+    }
+    func_002CC840(obj, chr, 2);
+    {
+        s32 v;
+        s32 m;
+        D_00470704 = v = *(s32 *)(sys + 0xE84);
+        D_0047070C = m = 0x4010000;
+        D_00470708 = 0;
+        amModel_SetCurrent(v, m);
+        D_00470238 = 0;
+    }
+    func_0022C060(*(s32 *)(obj + 0x14), 1.0f);
+    flags = *(s32 *)(chr + 0xCC);
+    if (flags & 0x20040000) {
+        if (*(f32 *)(w + 8) < *(f32 *)(w + 4) || (flags & 0x20000000)) {
+            return;
+        }
+    } else if (!(*(f32 *)(chr + 0xE4) <= 0.0f)) {
+        return;
+    }
+    *(f32 *)(w + 8) = 0.0f;
+    func_002CCB70(obj, chr, n, 1);
+    *(void **)(t + 0x1C) = (func_002CD1B0 == NULL) ? NULL : (void *)func_002CD1B0;
+}
+
+void func_002CD480(u8 *t) {
+    u8 *sys = gBtlSys;
+    u8 *w;
+    u8 *obj;
+    u8 *chr;
+    s32 n;
+
+    if ((gBattle != NULL ? *(s32 *)((u8 *)gBattle + 0x88EC) : 0) != 0) {
+        return;
+    }
+    w = t + 0x30;
+    obj = *(u8 **)(t + 0x30) + 0x30;
+    chr = func_0021C660(*(s32 *)(w + 0xC));
+    n = func_0021C360(*(s32 *)(w + 0xC));
+    *(f32 *)(w + 8) += D_00470710;
+    if (*(s32 *)BtlSys_GetSlot(*(s32 *)(w + 0xC)) & 0x80) {
+        if (D_00470920 == 0) {
+            func_002CCB70(obj, chr, n, 0);
+            D_00470920 = 1;
+        }
+    } else {
+        D_00470920 = 0;
+    }
+    func_002CC840(obj, chr, 0);
+    {
+        s32 v;
+        s32 m;
+        D_00470704 = v = *(s32 *)(sys + 0xE84);
+        D_0047070C = m = 0x4010000;
+        D_00470708 = 0;
+        amModel_SetCurrent(v, m);
+        D_00470238 = 0;
+    }
+    func_0022C060(*(s32 *)(obj + 0x14), 1.0f);
+    if (!(*(f32 *)(w + 8) < 30.0f)) {
+        func_002CCB70(obj, chr, n, 2);
+        *(void **)(t + 0x1C) = (func_002CD2D0 == NULL) ? NULL : (void *)func_002CD2D0;
+    }
+}
