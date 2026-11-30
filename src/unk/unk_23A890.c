@@ -3024,7 +3024,67 @@ void func_002479B0(u8 *a0) {
     *(s32 *)(*(u8 **)(p + 8) + 0x424) = 0;
     amMotion_Apply(*(u8 **)(p + 8), 0.0f, 1.0f);
 }
-INCLUDE_ASM("asm/nonmatchings/unk/unk_23A890", func_00247AB0);
+extern u32 func_0012EAE0(s32);
+extern s32 D_00470744;
+void func_002D0110(s32, s32, f32);
+/* Same as func_00247C80 with other motion values; mode 0 picks a random one, 1 to 5. */
+void func_00247AB0(u8 *o) {
+    u8 *s0;
+    u8 *t0;
+    s32 a3;
+    u8 *a2;
+    s32 i;
+    s32 off;
+    s32 mode;
+
+    s0 = o + 0x30;
+    mode = D_00470734;
+    switch (mode) {
+    case 0:
+        *(s32 *)(s0 + 0x14) = (func_0012EAE0(0x20) % 5 + 1) | 0x10000;
+        *(s32 *)(s0 + 0x18) = func_0012EAE0(0x20) % 5 + 1;
+        break;
+    case 1:
+        *(s32 *)(s0 + 0x14) = 0x10007;
+        *(s32 *)(s0 + 0x18) = 7;
+        break;
+    case 2:
+        amHeap_Free(*(void **)(s0 + 0x8));
+        amHeap_Free(*(void **)(s0 + 0xC));
+        BtbObj_RemoveFromList(o);
+        D_00470744 = 0;
+        return;
+    case 3:
+        *(s32 *)(s0 + 0x14) = 0x10008;
+        *(s32 *)(s0 + 0x18) = 8;
+        break;
+    }
+    t0 = *(u8 **)(s0 + 0x8);
+    a3 = *(s32 *)(s0 + 0x14);
+    a2 = t0 + 0x41C;
+    if (*(s32 *)(t0 + 0x41C) != a3) {
+        if (0 < *(s32 *)(t0 + 0x418)) {
+            i = 0;
+            off = 0;
+            do {
+                *(s32 *)(*(u8 **)(a2 + 0x10) + off + 0x30) = -1;
+                *(s32 *)(*(u8 **)(a2 + 0x10) + off + 0x34) = -1;
+                *(s32 *)(*(u8 **)(a2 + 0x10) + off + 0x38) = -1;
+                i++;
+                off += 0x40;
+            } while (i < *(s32 *)(t0 + 0x418));
+        }
+        *(s32 *)(a2 + 0xC) = 0xBF800000;
+    }
+    *(s32 *)a2 = a3;
+    *(s32 *)(*(u8 **)(s0 + 0x8) + 0x424) = 0;
+    amMotion_Apply(*(u8 **)(s0 + 0x8), 0.0f, 1.0f);
+    if (*(s32 *)s0 != 0) {
+        func_002D04A0(*(s32 *)(s0 + 0x1C));
+        func_002D0110(*(s32 *)s0, 0, (f32)*(s32 *)(s0 + 0x18));
+        func_002D04A0(0);
+    }
+}
 void func_002D0110(s32, s32, f32);
 
 void func_00247C80(u8 *o) {
