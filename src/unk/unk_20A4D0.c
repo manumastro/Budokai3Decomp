@@ -1488,8 +1488,7 @@ void func_0020E530(s32 i, u8 *x, s32 j) {
         break;
     }
 }
-#if 0
-void func_0020E620(s32 i, u8 *src, s32 j) {
+void func_0020E620(s32 i, u8 *x, s32 j) {
     u8 *s1;
 
     switch (j) {
@@ -1497,45 +1496,44 @@ void func_0020E620(s32 i, u8 *src, s32 j) {
         s1 = D_00568C90 + i * 0x2140;
         func_0013B160(s1 + 0x40);
         __asm__ volatile (
-            "lqc2 $vf1, 0(%1)\n"
+            "lqc2 $vf1, 0(%0)\n"
             "vmulax.xyzw ACC, $vf28, $vf1x\n"
             "vmadday.xyzw ACC, $vf29, $vf1y\n"
             "vmaddaz.xyzw ACC, $vf30, $vf1z\n"
             "vmaddw.xyzw $vf31, $vf31, $vf0w\n"
-            "sqc2 $vf28, 0x40(%0)\n"
-            "sqc2 $vf29, 0x50(%0)\n"
-            "sqc2 $vf30, 0x60(%0)\n"
-            "sqc2 $vf31, 0x70(%0)\n"
+            "addiu $v1, %1, 0x40\n"
+            "sqc2 $vf28, 0($v1)\n"
+            "sqc2 $vf29, 0x10($v1)\n"
+            "sqc2 $vf30, 0x20($v1)\n"
+            "sqc2 $vf31, 0x30($v1)\n"
             "vmove.xyzw $vf28, $vf24\n"
             "vmove.xyzw $vf29, $vf25\n"
             "vmove.xyzw $vf30, $vf26\n"
             "vmove.xyzw $vf31, $vf27\n"
-            : : "r"(s1), "r"(src) : "memory");
+            : : "r"(x), "r"(s1) : "memory");
         break;
     case 1:
         s1 = D_0058A090 + i * 3 * 64;
         func_0013B160(s1 + 0x50);
         __asm__ volatile (
-            "lqc2 $vf1, 0(%1)\n"
+            "lqc2 $vf1, 0(%0)\n"
             "vmulax.xyzw ACC, $vf28, $vf1x\n"
             "vmadday.xyzw ACC, $vf29, $vf1y\n"
             "vmaddaz.xyzw ACC, $vf30, $vf1z\n"
             "vmaddw.xyzw $vf31, $vf31, $vf0w\n"
-            "sqc2 $vf28, 0x50(%0)\n"
-            "sqc2 $vf29, 0x60(%0)\n"
-            "sqc2 $vf30, 0x70(%0)\n"
-            "sqc2 $vf31, 0x80(%0)\n"
+            "addiu $v1, %1, 0x50\n"
+            "sqc2 $vf28, 0($v1)\n"
+            "sqc2 $vf29, 0x10($v1)\n"
+            "sqc2 $vf30, 0x20($v1)\n"
+            "sqc2 $vf31, 0x30($v1)\n"
             "vmove.xyzw $vf28, $vf24\n"
             "vmove.xyzw $vf29, $vf25\n"
             "vmove.xyzw $vf30, $vf26\n"
             "vmove.xyzw $vf31, $vf27\n"
-            : : "r"(s1), "r"(src) : "memory");
+            : : "r"(x), "r"(s1) : "memory");
         break;
     }
 }
-// differs: best try 0xFC bytes vs 0x110 (switch on j with case 0 first, VU0 block as inline asm); the original tests j==1 first (beq to a block at the end), then beqz to the j==0 block, then b to the epilogue; not reproduced by if/else, return or switch shapes
-#endif
-INCLUDE_ASM("asm/nonmatchings/unk/unk_20A4D0", func_0020E620);
 void func_0013B160(void *p);
 void func_0013B960(u8 *p);
 
