@@ -20,8 +20,8 @@ Measured 2026-11-30 (scripts/progress.py).
 | Sony SDK + C library (gcc) | 855 | 861 | 99.30 | 176,996 | 179,352 | 98.69 |
 | Metrowerks, linked before CRI (am* layer, main) | 346 | 411 | 84.18 | 68,688 | 137,476 | 49.96 |
 | CRI ADX / Sofdec, libmtap (gcc) | 2,789 | 2,798 | 99.68 | 333,740 | 337,024 | 99.03 |
-| Metrowerks, linked after CRI (the game) | 3,135 | 4,247 | 73.82 | 566,092 | 1,476,888 | 38.33 |
-| All | 7,125 | 8,317 | 85.67 | 1,145,516 | 2,130,740 | 53.76 |
+| Metrowerks, linked after CRI (the game) | 3,151 | 4,247 | 74.19 | 574,904 | 1,476,896 | 38.93 |
+| All | 7,141 | 8,317 | 85.86 | 1,154,328 | 2,130,748 | 54.17 |
 
 <!-- end of progress table -->
 
