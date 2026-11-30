@@ -36,6 +36,97 @@ extern McTask *D_0047088C;
         SoundRpc_Send3(0, 0, (n), 0);             \
     }
 
+#if 0
+// differs: only in the 2nd block, p0[1] = (64 + H/2) - 0.5f*h - 0.5f: the original keeps 64 + H/2 in the
+// accumulator (adda.s) and subtracts with msub.s; here it is add.s + mul.s + sub.s (the 3rd block gets its msub.s).
+// Everything else lines up (array order col, p0, p1, uv0, uv1 gives the frame).
+extern s32 func_001484A0(s32);
+extern void func_00136E80(s32, void *, s32, s32, long);
+extern void func_00137C10(void *, void *);
+extern void func_00137650(void *, void *, void *);
+extern void amModel_SetCurrent(s32, s32);
+extern void amDraw_FlushPacket(void);
+extern f32 D_0047042C;
+extern f32 D_00470430;
+extern s32 D_00470848;
+/* Draws the memory card box: a dark frame, the card picture with a 1-pixel outline, and a bar of length n. */
+void func_002880B0(s32 n) {
+    f32 col[4];
+    f32 p0[4];
+    f32 p1[4];
+    f32 uv0[4];
+    f32 uv1[4];
+    s32 old;
+    u8 *img;
+
+    old = func_001484A0(0);
+    col[0] = 0.0f;
+    col[1] = 0.0f;
+    col[2] = 1.0f;
+    col[3] = 1.0f;
+    p0[0] = D_0047042C / 2.0f - 40.0f;
+    p0[1] = (64.0f + D_00470430 / 2.0f) - 22.0f;
+    p0[2] = 90.0f;
+    p0[3] = 1.0f;
+    p1[0] = 80.0f + p0[0];
+    p1[1] = 44.0f + p0[1];
+    p1[2] = p0[2];
+    p1[3] = 1.0f;
+    func_00136E80(0x100, col, -1, 0, 0);
+    func_00137C10(p0, p1);
+    amDraw_FlushPacket();
+
+    img = (u8 *)(D_00470848 + *(s32 *)(D_00470848 + *(s32 *)(D_00470848 + 0x14) + 0x84));
+    col[0] = 1.0f;
+    col[1] = 1.0f;
+    col[2] = 1.0f;
+    col[3] = 1.0f;
+    p0[0] = D_0047042C / 2.0f - 0.5f * *(s16 *)(img + 0x10) - 0.5f;
+    p0[1] = (64.0f + D_00470430 / 2.0f) - 0.5f * *(s16 *)(img + 0x12) - 0.5f;
+    p0[2] = 80.0f;
+    uv0[0] = 0.0f;
+    uv0[1] = 0.0f;
+    uv0[2] = 1.0f;
+    p1[0] = 0.5f + (p0[0] + *(s16 *)(img + 0x10));
+    p1[1] = 0.5f + (p0[1] + *(s16 *)(img + 0x12));
+    p1[2] = 80.0f;
+    uv1[0] = *(s16 *)(img + 0x10);
+    uv1[2] = 1.0f;
+    uv1[1] = *(s16 *)(img + 0x12);
+    amModel_SetCurrent(D_00470848, 0x43322110);
+    func_00136E80(0x40000C26, 0, 0x21, 0x44,
+                  ((long)(*(s16 *)(img + 0x10) - 1) << 14) | 0xA | ((long)(*(s16 *)(img + 0x12) - 1) << 34));
+    func_00137650(p0, col, uv0);
+    func_00137650(p1, col, uv1);
+    p0[1] -= 1.0f;
+    p1[1] -= 1.0f;
+    p1[2] -= 1.0f;
+    col[3] = 0.25f;
+    func_00137650(p0, col, uv0);
+    func_00137650(p1, col, uv1);
+    p0[1] += 2.0f;
+    p1[1] += 2.0f;
+    p1[2] -= 1.0f;
+    func_00137650(p0, col, uv0);
+    func_00137650(p1, col, uv1);
+    amDraw_FlushPacket();
+
+    col[0] = 0.0f;
+    col[1] = 0.0f;
+    col[2] = 0.0f;
+    col[3] = 0.5f;
+    p0[0] = D_0047042C / 2.0f - 40.0f;
+    p0[1] = (64.0f + D_00470430 / 2.0f) - 22.0f * n;
+    p0[2] = 70.0f;
+    p1[0] = 80.0f + p0[0];
+    p1[1] = 22.0f + p0[1];
+    p1[2] = 70.0f;
+    func_00136E80(0x900, col, -1, 0x44, 0);
+    func_00137C10(p0, p1);
+    amDraw_FlushPacket();
+    func_001484A0(old);
+}
+#endif
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_002880B0);
 INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_00288500);
 extern s32 D_00470888;
