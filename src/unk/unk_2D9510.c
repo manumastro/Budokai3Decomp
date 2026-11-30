@@ -267,9 +267,54 @@ void func_002D9C20(void) {
     DrawModel9(s, *(u8 **)(s + 0x14), 0, 0);
 }
 // differs: dead blocks after b (a jal func_00227A30 and an lqc2 from a zero pointer), the 2D99A0 family: not matched
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9CD0);
+extern void func_002D7450(void);
+extern void func_0022C7D0(void *, s32, f32);
+typedef struct Vec4_2D9 {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} __attribute__((aligned(16))) Vec4_2D9;
+void func_002D9CD0(void) {
+    u8 *s = (u8 *)gOptionWork;
+    f32 a;
+
+    if (D_004703F4 != 3) {
+        a = 1.0f;
+    } else {
+        a = 1.2f;
+    }
+    *(f32 *)(s + 0x390) += a;
+    if (!(*(f32 *)(s + 0x390) < 60.0f)) {
+        u8 *m = *(u8 **)(s + 0x34);
+        DrawModel9((u8 *)gOptionWork, m, 0, 0);
+        func_002D7450();
+    }
+}
 // differs: dead blocks after b (a jal func_00227A30 and an lqc2 from a zero pointer), the 2D99A0 family: not matched
-INCLUDE_ASM("asm/nonmatchings/unk/unk_2D9510", func_002D9DE0);
+void func_002D9DE0(void) {
+    u8 *s = (u8 *)gOptionWork;
+    Vec4_2D9 v;
+    f32 a;
+
+    asm volatile("sqc2 $vf0, 0(%0)" : : "r"(&v));
+    v.y = 167.0f * *(f32 *)(s + 0x390) / 25.0f;
+    v.x = -52.0f * *(f32 *)(s + 0x390) / 25.0f;
+    DrawModel9((u8 *)gOptionWork, *(u8 **)(s + 0x34), &v, 0);
+    func_0022C7D0(*(void **)(s + 0x10), 1, 35.0f);
+    if (D_004703F4 != 3) {
+        a = 1.0f;
+    } else {
+        a = 1.2f;
+    }
+    *(f32 *)(s + 0x390) += a;
+    if (!(*(f32 *)(s + 0x390) < 25.0f)) {
+        *(f32 *)(s + 0x390) = 0.0f;
+        *(s32 *)(s + 0x34C) = 0;
+        func_0022C7D0(*(void **)(s + 0x10), 1, 300.0f);
+        func_0022C7D0(*(void **)(s + 0x264), 1, 0.0f);
+    }
+}
 void func_002D9F80(void) {
     u8 *s = (u8 *)gOptionWork;
 
