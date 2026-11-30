@@ -1385,10 +1385,13 @@ void func_00242490(s32 i) {
     }
 }
 INCLUDE_ASM("asm/nonmatchings/unk/unk_23A890", func_00242540);
-#if 0
-// differs: the global D_0046FE48 is loaded into v1 here and a0 in the original (the base of the 0x3C8 fields); the object and the loop registers match after the declaration-order search
 extern u8 D_0046ACB8[];
 void func_00242540(s32);
+s32 BtlCmd_GetMotEntry(s32, s32);
+s32 func_00127E88(void *, void *, s32);
+void func_0020A100(void *);
+s32 amObject_Create(s32, s32);
+void amFile_Load(s32);
 void func_00242870(void) {
     u8 *s0;
     s32 s4;
@@ -1397,6 +1400,8 @@ void func_00242870(void) {
     u8 *s1;
     s32 off;
 
+    if ((D_0046FE48 && D_0046FE48) && D_0046FE48) {
+    }
     s0 = *(u8 **)(D_0046FE48 + 0x3C8);
     if (s0 != 0) {
         *(s32 *)(D_0046FE48 + 0x3C8) = *(s32 *)(s0 + 0x40);
@@ -1432,11 +1437,11 @@ void func_00242870(void) {
         do {
             func_00242540(s4);
             s4++;
+            if (!s1) {
+            }
         } while (s4 < *(s16 *)(D_0046FE44 + 0x102));
     }
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/unk/unk_23A890", func_00242870);
 void func_0013B160(s32);
 void func_00142100(void *, void *);
 #if 0
