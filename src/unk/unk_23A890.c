@@ -2184,6 +2184,107 @@ void func_00244D80(s32 a0, s32 a1) {
         *(s32 *)(s3 + 0x14) = 1;
     }
 }
+#if 0
+// differs: 1 instruction, the first address addu has its operands swapped (addu v1,a0,v1 here, v1,v1,a0 in the
+// original); no spelling of the address tried changes it (sums in every order, temporaries, typed arrays).
+extern u8 D_0046AD08[];
+
+/* The motion sets at D_0046FE4C (0x480 bytes each, two 0x220-byte halves; this part from +0x50): like MotSet with a
+   longer header. */
+typedef struct MotSet2 {
+    u8 *file;
+    u8 *list;
+    s32 f8;
+    s32 nA;
+    s32 nB;
+    s32 f14;
+    s32 pad18[2];
+    s32 mdl[64];
+    s32 obj[64];
+} MotSet2;
+
+void func_00244F00(s32 a, s32 b) {
+    MotSet2 *e;
+    u8 *file;
+    s32 n;
+    u8 *sub;
+    s32 i;
+    u8 *ent;
+    s32 m;
+    s32 j;
+    u8 *ent2;
+    s32 m2;
+    s32 k;
+    u8 *ent3;
+    s32 m3;
+
+    e = (MotSet2 *)(D_0046FE4C + a * 0x480 + b * 0x220 + 0x50);
+    file = e->file;
+    if (file == 0) {
+        return;
+    }
+    e->file = *(u8 **)(file + 0x40);
+    e->list = *(u8 **)(*(u8 **)(file + 0x40) + 0x50);
+    n = 0;
+    amFile_Load((s32)e->list);
+    *(s32 *)(file + 0x40) = 0;
+    amCdFs_Close((s32)file, 0);
+    e->f8 = 0;
+
+    sub = (u8 *)func_001A50F0((s32)e->list, 0);
+    amFile_Load((s32)sub);
+    for (i = 0; i < *(s32 *)(sub + 0x10); i++) {
+        ent = (u8 *)BtlCmd_GetMotEntry((s32)sub, i);
+        m = func_001A50F0((s32)sub, i);
+        if (*(s32 *)(ent + 8) >= 0) {
+            amFile_Load(m);
+        } else if (func_00127E88((void *)m, D_0046AD08, 4) == 0) {
+            func_0020A100((void *)m);
+        }
+        e->mdl[n] = m;
+        if (*(s32 *)(ent + 8) == 1) {
+            e->obj[n] = amObject_Create(e->mdl[n], 0);
+        }
+        n++;
+    }
+    e->nA = n;
+
+    file = (u8 *)func_001A50F0((s32)e->list, 1);
+    amFile_Load((s32)file);
+    for (j = 0; j < *(s32 *)(file + 0x10); j++) {
+        ent2 = (u8 *)BtlCmd_GetMotEntry((s32)file, j);
+        m2 = func_001A50F0((s32)file, j);
+        if (*(s32 *)(ent2 + 8) >= 0) {
+            amFile_Load(m2);
+        } else if (func_00127E88((void *)m2, D_0046AD08, 4) == 0) {
+            func_0020A100((void *)m2);
+        }
+        e->mdl[n] = m2;
+        if (*(s32 *)(ent2 + 8) == 1) {
+            e->obj[n] = amObject_Create(e->mdl[n], 0);
+        }
+        n++;
+    }
+    e->nB = n;
+
+    file = e->list;
+    for (k = 2; k < *(s32 *)(file + 0x10); k++) {
+        ent3 = (u8 *)BtlCmd_GetMotEntry((s32)file, k);
+        m3 = func_001A50F0((s32)file, k);
+        if (*(s32 *)(ent3 + 8) >= 0) {
+            amFile_Load(m3);
+        } else if (func_00127E88((void *)m3, D_0046AD08, 4) == 0) {
+            func_0020A100((void *)m3);
+        }
+        e->mdl[n] = m3;
+        if (*(s32 *)(ent3 + 8) == 1) {
+            e->obj[n] = amObject_Create(e->mdl[n], 0);
+        }
+        n++;
+    }
+    e->f14 = 1;
+}
+#endif
 INCLUDE_ASM("asm/nonmatchings/unk/unk_23A890", func_00244F00);
 extern u8 D_0046AD08[];
 s32 BtlCmd_GetMotEntry(s32, s32);
