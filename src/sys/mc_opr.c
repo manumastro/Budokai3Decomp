@@ -978,7 +978,124 @@ void func_0028B720(u8 *arg0) {
         }
     }
 }
-INCLUDE_ASM("asm/nonmatchings/sys/mc_opr", func_0028B9B0);
+extern s32 D_00470048;
+extern s32 D_00470874;
+s32 memcmp(const void *, const void *, u32);
+extern void func_0028D1E0(u8 *);
+/* After the card was read: the save there is the same one (or not), and what to do next depends on the mode
+   (D_00470048); on a read error, the same choice without the comparison. */
+void func_0028B9B0(u8 *arg0) {
+    s32 same;
+
+    switch (gMcState) {
+    case 2:
+        if (D_00470558 == 0xD680) {
+            break;
+        }
+        goto noread;
+    case 3:
+        goto noread;
+    default:
+        return;
+    }
+    D_004708A0 = D_0047054C;
+    D_0047054C = NULL;
+    if (func_001EF510((s32)D_004708A0, 0xD680) != 0) {
+        amHeap_Free(D_004708A0);
+        D_004708A0 = NULL;
+        goto noread;
+    }
+    if (D_00470874 != 0 && memcmp((u8 *)D_004708A0 + 0x30, (void *)D_00470874, 0x24) != 0) {
+        same = 0;
+    } else {
+        same = 1;
+    }
+    amHeap_Free(D_004708A0);
+    D_004708A0 = NULL;
+    switch (D_00470048) {
+    case 2:
+        if (D_00470868 != 0) {
+            goto save;
+        }
+        if (same) {
+            func_00288870(0x15);
+        } else {
+            func_00288870(0x17);
+        }
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028D1E0;
+        D_00470854 = 1;
+        break;
+    case 5:
+    case 4:
+        if (D_00470868 != 0 || same) {
+            goto save;
+        }
+        func_00288870(0x17);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028D1E0;
+        D_00470854 = 1;
+        break;
+    case 8:
+    case 9:
+    case 10:
+        if (same) {
+            goto save;
+        }
+        func_00288870(0x2B);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028C580;
+        D_00470854 = 1;
+        break;
+    }
+    return;
+
+save:
+    if (D_00470048 == 4 || D_00470048 == 2) {
+        D_004708A0 = amHeap_Alloc(0xD680, 0, D_0046B9F8, 0x815);
+        func_001EFDB0(D_004708A0, D_004B4B40);
+        BtbEntry_DecodeColors(D_004708A0, D_00470840);
+        func_001EF730((s32)D_004708A0);
+        D_00470870 = (s32)D_004708A0;
+    }
+    if (amMc_Save(D_0047084C, 0, D_0046B8F0, D_00470870, 0xD680) != 0) {
+        func_00288870(0x1C);
+        MC_SETFUNC(arg0, func_0028C580);
+    } else {
+        func_00288870(0x1A);
+        MC_SETFUNC(arg0, func_0028BEB0);
+    }
+    return;
+
+noread:
+    switch (D_00470048) {
+    case 2:
+    case 4:
+    case 5:
+        if (D_00470868 != 0) {
+            goto save;
+        }
+        func_00288870(0x17);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028D1E0;
+        D_00470854 = 1;
+        break;
+    case 8:
+    case 9:
+    case 10:
+        func_00288870(0x2B);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028C580;
+        D_00470854 = 1;
+        break;
+    default:
+        func_00288870(0x18);
+        MC_SETFUNC(arg0, func_0028DDF0);
+        D_00470894 = (s32)func_0028DDA0;
+        D_00470854 = 1;
+        break;
+    }
+}
 extern char *D_00453740[];
 s32 amMc_Unformat(s32, s32, void *);
 void func_0028BDB0(u8 *arg0) {
