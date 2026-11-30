@@ -370,7 +370,42 @@ L0013B580:
     jr         $ra
     nop
 }
-INCLUDE_ASM("asm/nonmatchings/sys/amMotion", func_0013B620);
+asm void func_0013B620(void) {
+L0013B620:
+    addu       $t3, $zero, $ra
+    lui        $at, 0x3f
+    lq         $v1, 2048($at)
+    lui        $at, 0x3f
+    lq         $a3, 2080($at)
+    lui        $at, 0x3f
+    lq         $a3, 2080($at)
+    jal func_0012E830
+    nop
+    lui        $at, 0x48
+    sq         $v1, -8192($at)
+    lui        $at, 0x48
+    sq         $a3, -8160($at)
+    lui        $at, 0x48
+    swc1       $f0, -8160($at)
+    neg.s      $f0, $f0
+    lui        $at, 0x48
+    swc1       $f1, -8192($at)
+    lui        $at, 0x48
+    swc1       $f1, -8152($at)
+    lui        $at, 0x48
+    swc1       $f0, -8184($at)
+    lui        $at, 0x48
+    lqc2       $vf1, -8192($at)
+    lui        $at, 0x48
+    lqc2       $vf3, -8160($at)
+    vmulax.xyzw ACC, $vf28, $vf1x
+    vmaddz.xyzw $vf1, $vf30, $vf1z
+    addu       $ra, $zero, $t3
+    vmulax.xyzw ACC, $vf28, $vf3x
+    vmaddz.xyzw $vf30, $vf30, $vf3z
+    jr         $ra
+    vmove.xyzw $vf28, $vf1
+}
 asm void func_0013B6B0(void) {
 L0013B6B0:
     addi       $sp, $sp, -0x20
