@@ -241,53 +241,61 @@ typedef struct A3Work {
    first test: FAKEMATCH-like, the original keeps it in $f20). Left: the original keeps arg*2 in s1 and forms
    v0 = s1 + w (index first) with the count pointer in s0; ours has w + s1 and the pointer in s2 (arg*4 in s0).
    Tried: tsweep both (1505), arg[w->f30], arg + w->f30, byte-offset forms with i2/i4 locals (worse, 27). */
-#if 0
-s32 func_0025A3A0(s32 arg, f32 x, f32 z) {
-    SysE60 *sys = (SysE60 *)gBtlSys;
-    A3Work *w;
-    A3Work2 *w2;
-    s16 *cnt;
-    void *v;
-    s32 n;
-    f32 zero;
-
-    if (D_0058D4F0[0] == NULL) {
-        return 0;
+// Found by the permuter (decomp-permuter), kept as it produced it.
+s32 func_0025A3A0(s32 arg, f32 x, f32 z)
+{
+  SysE60 *sys = (SysE60 *) gBtlSys;
+  A3Work *w;
+  A3Work2 *w2;
+  s16 *cnt;
+  void *v;
+  s32 n;
+  f32 zero;
+  if (D_0058D4F0[0] == ((void *) 0))
+  {
+    return 0;
+  }
+  w = (A3Work *) (((u8 *) D_0058D4F0[0]) + 0x30);
+  if (w->f30[arg] >= 3)
+  {
+    return 0;
+  }
+  if (arg == 0)
+  {
+    zero = 0.0f;
+    func_001E9B00(1, 0x2B, 0, 0, zero, 1.0f);
+  }
+  else
+  {
+    zero = 0.0f;
+    func_001E9B00(1, 0x2C, 0, 0, zero, 1.0f);
+  }
+  w->f20[arg] = x;
+  w->f28[arg] = z;
+  w->f30[arg] += 1;
+  w->f8 |= (arg == 0) ? (1) : (2);
+  w->f18[arg] = zero;
+  if (!(x < 100.0f))
+  {
+    w2 = (A3Work2 *) (((u8 *) w->f0Task) + 0x30);
+    D_00470704 = (v = sys->fE60);
+    D_0047070C = (n = 0x4000000);
+    D_00470708 = 0;
+    amModel_SetCurrent(v, n);
+    D_00470238 = 0;
+    if (w2->f2C[arg] == ((void *) 0))
+    {
+      s32 k = func_0021C360(w->f34[arg]);
+      void **t = (void **) sys->fE68->f14;
+      w2->f2C[arg] = func_0022D860(t[k + 0x84], zero);
     }
-    w = (A3Work *)((u8 *)D_0058D4F0[0] + 0x30);
-    cnt = &w->f30[arg];
-    if (*cnt >= 3) {
-        return 0;
+    else
+    {
+      func_0022C7D0(w2->f2C[arg], 1, zero);
     }
-    if (arg == 0) {
-        zero = 0.0f;
-        func_001E9B00(1, 0x2B, 0, 0, zero, 1.0f);
-    } else {
-        zero = 0.0f;
-        func_001E9B00(1, 0x2C, 0, 0, zero, 1.0f);
-    }
-    w->f20[arg] = x;
-    w->f28[arg] = z;
-    *cnt = *cnt + 1;
-    w->f8 |= (arg == 0) ? 1 : 2;
-    w->f18[arg] = zero;
-    if (!(x < 100.0f)) {
-        w2 = (A3Work2 *)((u8 *)w->f0Task + 0x30);
-        D_00470704 = v = sys->fE60;
-        D_0047070C = n = 0x4000000;
-        D_00470708 = 0;
-        amModel_SetCurrent(v, n);
-        D_00470238 = 0;
-        if (w2->f2C[arg] == NULL) {
-            w2->f2C[arg] = func_0022D860(((void **)sys->fE68->f14)[func_0021C360(w->f34[arg]) + 0x84], zero);
-        } else {
-            func_0022C7D0(w2->f2C[arg], 1, zero);
-        }
-    }
-    return 1;
+  }
+  return 1;
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/unk/unk_25A130", func_0025A3A0);
 extern char D_0046AEC0[];
 extern char D_0046AED0[];
 extern void func_00257860(void);
