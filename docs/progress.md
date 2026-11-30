@@ -13,15 +13,15 @@ of libkernl and libgraph objects, written there as `SYSCALL_STUB(name, N)` (incl
 
 <!-- progress table -->
 
-Measured 2026-11-24 (scripts/progress.py).
+Measured 2026-11-30 (scripts/progress.py).
 
 | Part | Functions done | All | % | Bytes done | All bytes | % |
 |---|---|---|---|---|---|---|
 | Sony SDK + C library (gcc) | 855 | 861 | 99.30 | 176,996 | 179,352 | 98.69 |
 | Metrowerks, linked before CRI (am* layer, main) | 346 | 411 | 84.18 | 68,688 | 137,476 | 49.96 |
-| CRI ADX / Sofdec, libmtap (gcc) | 2,788 | 2,798 | 99.64 | 333,720 | 337,024 | 99.02 |
-| Metrowerks, linked after CRI (the game) | 3,119 | 4,230 | 73.74 | 558,816 | 1,476,564 | 37.85 |
-| All | 7,108 | 8,300 | 85.64 | 1,138,220 | 2,130,416 | 53.43 |
+| CRI ADX / Sofdec, libmtap (gcc) | 2,789 | 2,798 | 99.68 | 333,740 | 337,024 | 99.03 |
+| Metrowerks, linked after CRI (the game) | 3,132 | 4,247 | 73.75 | 564,736 | 1,476,888 | 38.24 |
+| All | 7,122 | 8,317 | 85.63 | 1,144,160 | 2,130,740 | 53.70 |
 
 <!-- end of progress table -->
 

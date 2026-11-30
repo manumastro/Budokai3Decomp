@@ -113,6 +113,9 @@ def apply_one(rel, name, cfile=None):
         # the parked attempt: its own helper declarations (typedefs...) stay, the permuter's function replaces its function
         src = path.read_text()
         m = re.search(rf'^INCLUDE_ASM\(\s*"[^"]+"\s*,\s*{re.escape(name)}\s*\);\n?', src, re.M)
+        if not m:
+            # already matched (applied by hand while the queue ran)
+            return False
         block = re.search(r"#if 0\n((?:(?!#if 0).)*?)#endif\n(?://[^\n]*\n)*\Z", src[:m.start()], re.S)
         span = top_level_function(block.group(1), name) if block else None
         helpers = block.group(1)[:span[0]].strip("\n") if span else ""
