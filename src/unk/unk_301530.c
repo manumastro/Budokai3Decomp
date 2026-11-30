@@ -1,6 +1,80 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/unk/unk_301530", func_00301530);
+extern u8 *gTourMap;
+extern s32 D_00470704;
+extern s32 D_00470708;
+extern s32 D_0047070C;
+extern s32 D_00470238;
+extern f32 gFrameDelta;
+extern s8 D_005D0082[];
+extern u8 D_00458A90[];
+extern void amModel_SetCurrent(s32, s32);
+extern void func_00133780(s32, s32);
+extern void func_00228430(s32);
+extern void func_002284D0(s32);
+extern void func_00227A30(void *);
+extern void func_0022C430(s32, f32);
+extern void func_00228410(void);
+extern void func_002FF610(void);
+extern void func_002FEED0(s32);
+extern void func_002FDF70(s32);
+extern void func_002FE1B0(s32);
+extern void func_002FE7A0(u8 *);
+
+typedef struct TourVec {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} __attribute__((aligned(16))) TourVec;
+
+/* Draws the tournament map: the two animated layers, the bracket lines, then each match plate in use. */
+void func_00301530(void) {
+    TourVec pos;
+    u8 *mdl;
+    u8 *p;
+    s32 i;
+
+    mdl = *(u8 **)(gTourMap + 0x30);
+    {
+        s32 v = *(s32 *)(gTourMap + 0x24);
+        u8 *cam = *(u8 **)(gTourMap + 0x44);
+        pos.x = *(f32 *)(cam + 0x30);
+        pos.y = *(f32 *)(cam + 0x34);
+        *(s32 *)&pos.z = 0;
+        __asm__ volatile("lqc2 $vf1, 0(%0) ; vsub.xyz $vf1, $vf0, $vf1 ; sqc2 $vf1, 0(%0)" : : "r"(&pos) : "memory");
+        D_00470704 = v;
+        D_0047070C = 0x11405000;
+        D_00470708 = 0;
+        amModel_SetCurrent(v, 0x11405000);
+        D_00470238 = 0;
+    }
+    func_00133780(0, 1);
+    func_00228430(0);
+    func_002284D0(0);
+    func_00227A30(D_00458A90);
+    p = gTourMap + 0x7C;
+    func_0022C430(*(s32 *)(*(u8 **)(mdl + 0x1C) + *(s32 *)p * 4), (f32)*(s32 *)(p + 8) * gFrameDelta);
+    *(s32 *)(p + 8) += 1;
+    func_002FF610();
+    p = gTourMap + 0xDC;
+    func_0022C430(*(s32 *)(*(u8 **)(mdl + 0x1C) + *(s32 *)p * 4), (f32)*(s32 *)(p + 8) * gFrameDelta);
+    *(s32 *)(p + 8) += 1;
+    func_002FEED0(D_005D0082[0]);
+    func_002FDF70(0);
+    func_002FE1B0(0);
+    func_00228410();
+    func_00228430(0);
+    func_00227A30(&pos);
+    for (i = 0; i < (1 << D_005D0082[0]); i++) {
+        u8 *e = gTourMap + i * 0x14 + 0x2EC;
+        if (*(u8 *)(e + 6) != 0) {
+            func_002FE7A0(e);
+        }
+    }
+    func_00228410();
+    func_00133780(0, 0);
+}
 extern u8 *gTourMap;
 extern void func_0029DD30(s32, f32);
 extern s32 func_0029E7F0(s32);
