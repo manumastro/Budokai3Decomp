@@ -388,67 +388,80 @@ void StrSelect_TaskOpen(Task *t) {
 INCLUDE_ASM("asm/nonmatchings/story/str_select", StrSelect_TaskOpen);
 void StrSelect_TaskOpen(Task *t);
 
-#if 0
 /* Matches but for the frame size (0x60 here, 0x70 in the original: 16 more bytes of locals) and the registers of the D_004B4B63 ternary (a1/t4 swapped). */
-void StrSelect_TaskLoad(Task *t) {
-    StrSelectGlobal *g;
-    TaskData *d;
-    StrSelectWork *w;
-    Vec4 pos;
-
-    w = t->data.work;
-    g = gStrSelect;
-    d = &t->data;
-    if (d->wait != 0) {
-        if (d->wait == 10) {
-            amAdx_Stop(-1);
-        }
-        d->wait--;
-        return;
-    }
-    if (g->file[1]->state == 3 && DataErase_IsReady() == 1) {
-        Fade_Request(-1, 0, 0);
-        amAdx_SetVolume(0, D_004E0610[0]);
-        amAdx_PlayAfs(0, 0x210A9, 0);
-        amAdx_Pause(0, 0);
-        w->model = g->file[0]->data;
-        g->file[0]->data = NULL;
-        amCdFs_Close(g->file[0], 0);
-        g->file[0] = NULL;
-        w->tex = g->file[1]->data;
-        g->file[1]->data = NULL;
-        amCdFs_Close(g->file[1], 0);
-        g->file[1] = NULL;
-        func_0022E0B0(w->model);
-        amFile_Load(w->tex);
-        w->task = amTask_Create(StrSelect_TaskDrawEnd, 0, 0x3000, 8, 2, D_0046F688);
-        if (D_004E05F8[0] != 0) {
-            A2d_SetMode(1);
-        } else {
-            A2d_SetMode(0);
-        }
-        {
-            s32 v;
-            s32 n;
-            D_00470704 = v = (s32)w->tex;
-            D_0047070C = n = 0x2000;
-            D_00470708 = 0;
-            amModel_SetCurrent(v, n);
-            D_00470238 = 0;
-        }
-        w->f10 = func_0022D860(w->model->obj[0], 0.0f);
-        func_00229800(w->model->f1C[9], &pos, -1, 0.0f);
-        w->f44 = pos.x;
-        w->f48 = pos.y;
-        w->f4C = 60.0f;
-        func_0027D820(0);
-        w->f8 = func_0027E2D0((u8)(w->f52 != 0 ? 7 : 1), (u8)(D_004B4B63[0] != 0 ? 4 : 2), 1, -1, 0, 0, 0, 3);
-        w->f54 = 60.0f;
-        TASK_SET_FUNC(t, StrSelect_TaskOpen);
-    }
+static inline u8 StrSelect_ToU8(int v) {
+    return (u8)v;
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/story/str_select", StrSelect_TaskLoad);
+
+// Found by the permuter (decomp-permuter), kept as it produced it; then pos as a 2-element array by hand (the
+// original frame has 16 unused bytes after it).
+void StrSelect_TaskLoad(Task *t)
+{
+  int new_var;
+  StrSelectGlobal *g;
+  TaskData *d;
+  StrSelectWork *w;
+  Vec4 pos[2];
+  StrSelectFile **new_var2;
+  w = t->data.work;
+  g = gStrSelect;
+  d = &t->data;
+  if (d->wait != 0)
+  {
+    if (d->wait == 10)
+    {
+      amAdx_Stop(-1);
+    }
+    d->wait--;
+    return;
+  }
+  new_var2 = g->file;
+  if ((new_var2[1]->state == 3) && (DataErase_IsReady() == 1))
+  {
+    Fade_Request(-1, 0, 0);
+    amAdx_SetVolume(0, D_004E0610[0]);
+    amAdx_PlayAfs(0, 0x210A9, 0);
+    amAdx_Pause(0, 0);
+    w->model = new_var2[0]->data;
+    new_var2[0]->data = (void *) 0;
+    amCdFs_Close(new_var2[0], 0);
+    g->file[0] = (void *) 0;
+    w->tex = new_var2[1]->data;
+    new_var2[1]->data = (void *) 0;
+    amCdFs_Close(g->file[1], 0);
+    g->file[1] = (void *) 0;
+    func_0022E0B0(w->model);
+    amFile_Load(w->tex);
+    w->task = amTask_Create(StrSelect_TaskDrawEnd, 0, 0x3000, 8, 2, D_0046F688);
+    if (D_004E05F8[0] != 0)
+    {
+      A2d_SetMode(1);
+    }
+    else
+    {
+      A2d_SetMode(0);
+    }
+    {
+      s32 v;
+      s32 n;
+      D_00470704 = (v = (s32) w->tex);
+      D_0047070C = (n = 0x2000);
+      D_00470708 = 0;
+      amModel_SetCurrent(v, n);
+      D_00470238 = 0;
+    }
+    w->f10 = func_0022D860(w->model->obj[0], 0.0f);
+    func_00229800(w->model->f1C[9], pos, -1, 0.0f);
+    w->f44 = pos[0].x;
+    w->f48 = pos[0].y;
+    w->f4C = 60.0f;
+    func_0027D820(0);
+    new_var = 1;
+    w->f8 = func_0027E2D0(StrSelect_ToU8((w->f52 != 0) ? (7) : (1)), StrSelect_ToU8((D_004B4B63[0] != 0) ? (4) : (2)), new_var, -1, 0, 0, 0, 3);
+    w->f54 = 60.0f;
+    t->func = (!(StrSelect_TaskOpen == ((void *) 0))) ? (StrSelect_TaskOpen) : ((void *) 0);
+  }
+}
 void StrSelect_TaskLoad(Task *t);
 
 void StrSelect_Clear(void) {
