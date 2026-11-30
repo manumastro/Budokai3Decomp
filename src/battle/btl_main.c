@@ -8803,50 +8803,88 @@ extern s8 D_004B4B59[];
         FT_FIELD(FT_FIELD((p), void *, 0x1354), s8, 0xCBD) = 1;       \
         FT_FIELD(FT_FIELD((p), void *, 0x1354), s8, 0x1FF8) = 0;      \
     } while (0)
-#if 0
-// differs: 16 of 116 (size matches): the battle pointer is kept in  here (the original has it in , the state value in ); the state value is re-read in the byte test as in the original; the switch (case 0, 1, 2/5) gives the block order; the register of the base pointer does not follow the declaration order
-void func_001C5D50(void) {
-    void *bw = gBattle;
-    s32 st;
-    u8 *s0;
-    s32 v;
-    st = FT_FIELD(bw, s16, 0x7E2);
-    s0 = (u8 *)bw + 0x830;
-    switch (st) {
+// Found by the permuter (decomp-permuter), kept as it produced it.
+void func_001C5D50(void)
+{
+  void *bw = gBattle;
+  s32 st;
+  u8 *new_var;
+  u8 *s0;
+  s32 v;
+  st = *((s16 *) (((u8 *) bw) + 0x7E2));
+  s0 = ((u8 *) bw) + 0x830;
+  switch (st)
+  {
     case 0:
-        if (FT_FIELD(s0, s8, 0x2015) != 0) {
-            s0 = FT_FIELD(s0, u8 *, 0x1358);
-        }
-        BTL_SLOT_TAIL(s0);
-        break;
-    case 1:
-        v = FT_FIELD(bw, s32, 0x8900);
-        if (v < 0) {
-            func_001D83E0(FT_FIELD(bw, void *, 0x88DC));
-            func_001D83E0(FT_FIELD(gBattle, void *, 0x88E0));
-        } else {
-            BTL_SLOT_TAIL(s0 + (v * 257) * 32);
-        }
-        break;
-    case 2:
-    case 5:
-        v = FT_FIELD(bw, s32, 0x8900);
-        if (v < 0) {
-            func_001D83E0(FT_FIELD(bw, void *, 0x88DC));
-            func_001D83E0(FT_FIELD(gBattle, void *, 0x88E0));
-        } else {
-            if (FT_FIELD(bw, s32, 0x8904) >= 0 || (FT_FIELD(bw, s16, 0x7E2) == 5 && D_004B4B59[0] == 3)) {
-                BTL_SLOT_TAIL(s0 + (v * 257) * 32);
-            } else {
-                void *p = FT_FIELD(s0 + (v * 257) * 32, void *, 0x1354);
-                BTL_SLOT_TAIL(p);
-            }
-        }
-        break;
+      if ((*((s8 *) (((u8 *) s0) + 0x2015))) != 0)
+    {
+      s0 = *((u8 **) (((u8 *) s0) + 0x1358));
     }
+      do
+    {
+      func_001D83E0(s0);
+      *((s8 *) (((u8 *) (*((void **) (((u8 *) s0) + 0x1354)))) + 0xCBD)) = 1;
+      *((s8 *) (((u8 *) (*((void **) (((u8 *) s0) + 0x1354)))) + 0x1FF8)) = 0;
+    }
+    while (0);
+      break;
+
+    case 1:
+      v = *((s32 *) (((u8 *) bw) + 0x8900));
+      if (v < 0)
+    {
+      func_001D83E0(*((void **) (((u8 *) bw) + 0x88DC)));
+      func_001D83E0(*((void **) (((u8 *) gBattle) + 0x88E0)));
+    }
+    else
+    {
+      do
+      {
+        func_001D83E0(s0 + ((v * 257) * 32));
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) (s0 + ((v * 257) * 32))) + 0x1354)))) + 0xCBD)) = 1;
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) (s0 + ((v * 257) * 32))) + 0x1354)))) + 0x1FF8)) = 0;
+      }
+      while (0);
+    }
+      break;
+
+    case 2:
+
+    case 5:
+      new_var = (u8 *) bw;
+      v = *((s32 *) (new_var + 0x8900));
+      if (v < 0)
+    {
+      func_001D83E0(*((void **) (new_var + 0x88DC)));
+      func_001D83E0(*((void **) (((u8 *) gBattle) + 0x88E0)));
+    }
+    else
+      if (((*((s32 *) (new_var + 0x8904))) >= 0) || (((*((s16 *) (new_var + 0x7E2))) == 5) && (D_004B4B59[0] == 3)))
+    {
+      do
+      {
+        func_001D83E0(s0 + ((v * 257) * 32));
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) (s0 + ((v * 257) * 32))) + 0x1354)))) + 0xCBD)) = 1;
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) (s0 + ((v * 257) * 32))) + 0x1354)))) + 0x1FF8)) = 0;
+      }
+      while (0);
+    }
+    else
+    {
+      void *p = ((void **) (s0 + 0x1354))[v * 0x808];
+      do
+      {
+        func_001D83E0(p);
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) p) + 0x1354)))) + 0xCBD)) = 1;
+        *((s8 *) (((u8 *) (*((void **) (((u8 *) p) + 0x1354)))) + 0x1FF8)) = 0;
+      }
+      while (0);
+    }
+      break;
+
+  }
+
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/battle/btl_main", func_001C5D50);
 void func_001C5F20(void) {
     s32 one;
     BattleSlots *bw = (BattleSlots *)gBattle;
