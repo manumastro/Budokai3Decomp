@@ -582,46 +582,49 @@ void Ess_TaskTradeStart(u8 *a0) {
         *(void **)(s2 + 0x1C) = ((void *)EssMain_TickC == 0) ? 0 : (void *)EssMain_TickC;
     }
 }
-#if 0
-// differs: the calls and the stores match in order; the global block pointer is reloaded at other points and the memset pointers are kept in other registers
-void func_0026CC30(u8 *a0) {
-    u8 *s2;
-    u8 *s1;
-    s32 s0;
-    u8 *p;
-    u8 *d;
-    f32 f;
-
-    s2 = a0;
-    s1 = s2 + 0x30;
-    func_0026B770();
-    func_0026B880();
-    f = (f32)*(s32 *)(gEssMain + 0xF8);
-    s0 = -1;
-    s0 &= func_0022BC30(*(s32 *)(*(u8 **)(*(u8 **)(gEssMain + 0x24) + 0x1C) + *(s32 *)(gEssMain + 0xF0) * 4), f * gFrameDelta);
-    if (s0 == 0xFF) {
-        d = gEssMain;
-        *(s32 *)(d + 0x1E0) = 0x13;
-        *(s32 *)(d + 0x1E8) = 0;
-        d = gEssMain;
-        *(s32 *)(d + 0x210) = 0x36;
-        p = d + 0x210;
-        *(s32 *)(d + 0x218) = 0;
-        memset(p + 0x10, 0, 0x20);
-        d = gEssMain;
-        *(s32 *)(p + 0x10 + *(s32 *)(d + 0x54) * 4) = 0x39;
-        d = gEssMain;
-        *(s32 *)(d + 0xF0) = 0x41;
-        *(s32 *)(d + 0xF8) = 0;
-        memset(d + 0xF0 + 0x10, 0, 0x20);
-        d = gEssMain;
-        *(s32 *)(s1 + 8) = *(s32 *)(d + 0x54);
-        *(s32 *)(s1 + 0xC) = 3;
-        *(void **)(s2 + 0x1C) = ((void *)func_0026B560 == 0) ? 0 : (void *)func_0026B560;
-    }
+// Found by the permuter (decomp-permuter), kept as it produced it.
+void func_0026CC30(u8 *a0)
+{
+  u8 *s2;
+  u8 *s1;
+  s32 s0;
+  u8 *new_var3;
+  u8 *p;
+  u8 *d;
+  f32 f;
+  u8 *new_var;
+  int new_var2;
+  s2 = a0;
+  s1 = s2 + 0x30;
+  func_0026B770();
+  func_0026B880();
+  f = (f32) (*((s32 *) (gEssMain + 0xF8)));
+  s0 = -1;
+  s0 &= func_0022BC30(*((s32 *) ((*((u8 **) ((*((u8 **) (gEssMain + 0x24))) + 0x1C))) + ((*((s32 *) (gEssMain + 0xF0))) * 4))), f * gFrameDelta);
+  new_var2 = 0x10;
+  if (s0 == 0xFF)
+  {
+    d = gEssMain;
+    *((s32 *) (d + 0x1E0)) = 0x13;
+    *((s32 *) (d + 0x1E8)) = 0;
+    d = gEssMain;
+    *((s32 *) (d + 0x210)) = 0x36;
+    p = d + 0x210;
+    *((s32 *) (d + 0x218)) = 0;
+    memset(p + 0x10, 0, 0x20);
+    d = gEssMain;
+    *((s32 *) ((p + new_var2) + ((*((s32 *) (d + 0x54))) * 4))) = 0x39;
+    d = gEssMain;
+    new_var3 = d + 0xF0;
+    *((s32 *) (d + 0xF0)) = 0x41;
+    *((s32 *) (d + 0xF8)) = 0;
+    memset(new_var3 + 0x10, 0, 0x20);
+    d = gEssMain;
+    *((s32 *) (s1 + 8)) = *((s32 *) ((new_var = d) + 0x54));
+    *((s32 *) (s1 + 0xC)) = 3;
+    *((void **) (s2 + 0x1C)) = (((void *) func_0026B560) == 0) ? (0) : ((void *) func_0026B560);
+  }
 }
-#endif
-INCLUDE_ASM("asm/nonmatchings/menu/ess_main", func_0026CC30);
 INCLUDE_ASM("asm/nonmatchings/menu/ess_main", func_0026CD50);
 void func_0026CF80(u8 *a0) {
     u8 *s1;
